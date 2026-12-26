@@ -17,6 +17,16 @@ def lines(name):
     return [x.strip("\n") for x in open(path)] if os.path.exists(path) else []
 
 
+def still_welcome():
+    """The site answers a wrong card name with an error too, so check a page that is known to be right."""
+    time.sleep(WAIT * 3)
+    req = urllib.request.Request(SITE + "2530689", headers={"User-Agent": "SlabWall/1.0 (personal collection)"})
+    try:
+        return urllib.request.urlopen(req, timeout=30).status == 200
+    except urllib.error.HTTPError:
+        return False
+
+
 def picture(path, number=None):
     """The picture on a card's page, or None. With a number, the page has to be about that number."""
     time.sleep(WAIT)
@@ -24,7 +34,7 @@ def picture(path, number=None):
     try:
         page = urllib.request.urlopen(req, timeout=30).read().decode("utf8", "replace")
     except urllib.error.HTTPError as e:
-        if e.code in (403, 429):
+        if e.code == 429 or e.code == 403 and not (number and still_welcome()):
             raise Stop("The site is turning this away (error %d), so it stopped." % e.code)
         return None
     title = re.search(r"<title>(.*?)</title>", page, re.S | re.I)
@@ -44,7 +54,7 @@ def paths(number, console, name):
 
 
 def main():
-    known, tried = json.load(open(OUT)), 0
+    known, missed = json.load(open(OUT)), {}
     try:
         for i in lines("ids.txt"):
             if i.isdigit() and i not in known:
@@ -54,14 +64,14 @@ def main():
                     known[i] = h
         for row in lines("cards.txt"):
             part = row.split("\t")
-            if len(part) != 3 or part[0] in known:
+            if len(part) != 3 or part[0] in known or missed.get(part[1], 0) >= 5:  # five misses in a row: this set is named another way
                 continue
             for p in paths(*part):
                 h = picture(p, part[0])
                 if h:
                     known[part[0]] = h
                     break
-            tried += 1
+            missed[part[1]] = 0 if part[0] in known else missed.get(part[1], 0) + 1
             print(part[0], part[2], known.get(part[0], "not found"), flush=True)
     except (Stop, OSError) as e:
         print(e)

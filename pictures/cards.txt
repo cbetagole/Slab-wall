@@ -10,7 +10,7 @@ LOB-008	yugioh-legend-of-blue-eyes-white-dragon	Basic Insect
 LOB-009	yugioh-legend-of-blue-eyes-white-dragon	Mammoth Graveyard
 LOB-010	yugioh-legend-of-blue-eyes-white-dragon	Silver Fang
 LOB-011	yugioh-legend-of-blue-eyes-white-dragon	Dark Gray
-LOB-012	yugioh-legend-of-blue-eyes-white-dragon	Trial of Hell
+LOB-012	yugioh-legend-of-blue-eyes-white-dragon	Trial of Nightmare
 LOB-013	yugioh-legend-of-blue-eyes-white-dragon	Nemuriko
 LOB-014	yugioh-legend-of-blue-eyes-white-dragon	The 13th Grave
 LOB-015	yugioh-legend-of-blue-eyes-white-dragon	Charubin the Fire Knight
