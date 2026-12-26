@@ -1,3 +1,10 @@
+  Store.startDemo({ cards, walls: { main: { id: 'main', name: 'Legend of Blue Eyes', paint: 'Petrol', slots, at: 1 } }, sets: { d1: { id: 'd1', name: 'Dragons', code: '', at: 1, items: [['001', 'Blue-Eyes White Dragon', 'Ultra rare'], ['070', 'Red-Eyes Black Dragon', 'Ultra rare'], ['066', 'Curse of Dragon', 'Super rare'], ['125', 'Gaia the Dragon Champion', 'Secret rare'], ['000', 'Tri-Horned Dragon', 'Secret rare'], ['102', 'Metal Dragon', 'Rare']].map(([no, name, rar]) => ({ no, name, rar, set: 'LOB' })) } } }); prefs.wall = 'main'; prefs.set = 'LOB'; enter = fresh = true; vlReset(); go('wall');
+}
+// ---------- start ----------
+// The wall stays alive: one slab after another swivels a little to each side, 2.5 seconds apart. After the last, light crosses the whole wall and it starts again.
+let turnAt = -1, restUntil = 0, touched = 0; addEventListener('pointerdown', () => touched = Date.now(), { passive: true });
+const shine = (el, delay, duration) => el.animate({ backgroundPosition: ['100% 0', '0% 0'] }, { duration, delay, easing: 'ease-in-out', pseudoElement: '::after' });
+function swivel(el) {
 const rest = +getComputedStyle(el).getPropertyValue('--dx') || 0, at = (d, offset) => ({ transform: `rotateY(${d}deg)`, '--dx': (d ? rest * .4 : rest) - 12 * Math.sin(d * Math.PI / 180), offset, easing: 'ease-in-out' }); el.style.willChange = 'transform'; el.animate([at(0, 0), at(8, .32), at(-8, .72), at(0, 1)], { duration: 2400 }).onfinish = () => el.style.willChange = ''; shine(el, 250, 1500);
 }
 setInterval(() => {
