@@ -351,10 +351,10 @@ function pictureEdit(id) {
 }
 // The card screen: the same 3D slab as the share video, live. It turns by itself; drag to turn it by hand. One canvas is kept and reused for every card.
 const show3d = { film: null, cv: null, off: false, n: 0 };
+// The 3D drawing is set up once, soon after the app opens, and a card's picture starts loading as you touch it, so nothing stutters when it opens.
+const newFilm = (face, back) => { const cv = show3d.cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.addEventListener('webglcontextlost', () => { const id = show3d.cv === cv && cv.isConnected && show3d.id; show3d.film = null; if (id) detail(id) }, { once: true }); return makeFilm(cv, { slabs: [face], back, day: light(back), lines: [], view: true }) };
+setTimeout(() => { if (show3d.film || show3d.off || dlg.open || !held().length) return; try { const face = document.createElement('canvas'); face.width = 76; face.height = 127; show3d.film = newFilm({ face, glass: .5 }, DARK); show3d.film?.size(390, 436); show3d.film?.frame(0, { yaw: 0, pitch: 0, k: 0 }) } catch { show3d.film = null } }, 1500);
+M.addEventListener('pointerdown', e => { const b = e.target.closest('[data-c],[data-s]'), c = b && get(b.dataset.c || idsOf(wall())[b.dataset.s]); if (c && !show3d.nopic) loadPic(photoOf(c)) }, { passive: true });
 async function live(c) {
-  const st = $('st'), me = ++show3d.n; if (show3d.off || !st) return; if (photoOf(c) && !await loadPic(photoOf(c)) || me !== show3d.n || !st.isConnected) return; st.classList.add('gl');
-  const plain = () => { show3d.off = true; show3d.film = null; if (st.isConnected) st.classList.remove('gl') }, w = prefs.v === 'wall' ? wall() : null, back = w ? toneOf(w) : DARK; await Promise.all([document.fonts?.load('600 40px Sans'), document.fonts?.load('400 30px Sans')]).catch(() => {});
-  const face = await slabFace(c, { label: w?.label, back, stock: true, W: 760 }); if (me !== show3d.n || !st.isConnected) return;
-  try { if (!show3d.film) { const cv = show3d.cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.addEventListener('webglcontextlost', () => { show3d.film = null; if (cv.isConnected) detail(c.id) }, { once: true }); show3d.film = makeFilm(cv, { slabs: [face], back, day: light(back), lines: [], view: true }) } else show3d.film.swap(face, back, light(back)) } catch { show3d.film = null } if (!show3d.film) return plain();
-  const F = show3d.film, r = st.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5); F.shape(r.width / r.height); F.size(Math.round(r.width * d), Math.round(r.height * d)); st.prepend(show3d.cv);
-  const hand = { yaw: 0, pitch: 0, k: 0 }; let from = null, held = false, t = calm ? 0 : F.T * .62, last = performance.now(); const lim = (v, m) => m * Math.tanh(v / m);
+  const st = $('st'), me = ++show3d.n; if (show3d.off || !st) return; const pic = photoOf(c); if (pic && show3d.nopic) return; st.classList.add('gl');
+  // one view or the other, never both: the stage stays dark until the picture is in, and the plain card shows only if it can't be drawn
