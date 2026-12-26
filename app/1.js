@@ -63,7 +63,8 @@ const mark = c => c.no ? String(c.no).split('/')[0] : c.name.split(/\s+/).slice(
 const spot = p => { const z = +p.z || 1, f = (v, old) => Math.max(0, Math.min(100, v ?? (z > 1.01 ? 50 - (+old || 0) * z / (z - 1) : 50))); return [f(p.px, p.x), f(p.py, p.y), z] };
 const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})` };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
-const photoOf = c => c.photo && okPic(c.photo.url) ? c.photo : window.PICTURES?.[c.pc] ? { url: PCPICS + window.PICTURES[c.pc] + '/1600.jpg', k: 'card', z: 1, px: 50, py: 50 } : null;
+const hashOf = c => window.PICTURES?.[c.pc] || (c.set && c.no && window.PICTURES?.[c.set + '-' + c.no]) || ''; // by PriceCharting id, or by printed number
+const photoOf = c => c.photo && okPic(c.photo.url) ? c.photo : hashOf(c) ? { url: PCPICS + hashOf(c) + '/1600.jpg', k: 'card', z: 1, px: 50, py: 50 } : null;
 // some pictures only come in the small size; if neither loads, the plain card shows
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.slab')) return; if (/\/1600\.jpg$/.test(i.src)) i.src = i.src.replace('/1600.jpg', '/240.jpg'); else i.style.visibility = 'hidden' }, true);
 const quarter = (w, h, turn) => turn ?? (w > h * 1.05 ? 3 : 0); // quarter turns to the right

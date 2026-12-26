@@ -2,7 +2,7 @@ name: Find pictures
 on:
   workflow_dispatch:
   push:
-    paths: [pictures/ids.txt, .github/workflows/pictures.yml]
+    paths: [pictures/ids.txt, pictures/cards.txt, .github/workflows/pictures.yml]
 permissions:
   contents: write
 jobs:

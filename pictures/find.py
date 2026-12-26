@@ -1,34 +1,72 @@
-"""Looks up PriceCharting's picture address for each id in ids.txt that isn't in pictures.json yet."""
-import json, os, re, time, urllib.error, urllib.request
+"""Looks up PriceCharting's picture address for each id in ids.txt and each card in cards.txt
+that isn't in pictures.json yet. cards.txt has: printed number, PriceCharting's set name, card name."""
+import json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "pictures.json")
 SITE = os.environ.get("SITE", "https://www.pricecharting.com/game/")
-known = json.load(open(OUT))
-ids = [x.strip() for x in open(os.path.join(HERE, "ids.txt")) if x.strip().isdigit()]
-failed = 0
-for i in ids:
-    if i in known:
-        continue
-    time.sleep(float(os.environ.get("WAIT", "4")))
+WAIT = float(os.environ.get("WAIT", "4"))
+
+
+class Stop(Exception):
+    pass
+
+
+def lines(name):
+    path = os.path.join(HERE, name)
+    return [x.strip("\n") for x in open(path)] if os.path.exists(path) else []
+
+
+def picture(path, number=None):
+    """The picture on a card's page, or None. With a number, the page has to be about that number."""
+    time.sleep(WAIT)
+    req = urllib.request.Request(SITE + urllib.parse.quote(path, safe="/&'"), headers={"User-Agent": "SlabWall/1.0 (personal collection)"})
     try:
-        req = urllib.request.Request(SITE + i, headers={"User-Agent": "SlabWall/1.0 (personal collection)"})
         page = urllib.request.urlopen(req, timeout=30).read().decode("utf8", "replace")
     except urllib.error.HTTPError as e:
-        print(i, "error", e.code)
         if e.code in (403, 429):
-            print("The site is turning this away, so it stopped.")
-            break
-        continue
-    except OSError as e:
-        failed += 1
-        print(i, e)
-        if failed > 2:
-            break
-        continue
+            raise Stop("The site is turning this away (error %d), so it stopped." % e.code)
+        return None
+    title = re.search(r"<title>(.*?)</title>", page, re.S | re.I)
+    if number and (not title or number.lower() not in title[1].lower()):
+        return None
     m = re.search(r"images\.pricecharting\.com/([a-z0-9]{10,80})/\d+\.jpg", page)
-    print(i, m[1] if m else "no picture")
-    if m:
-        known[i] = m[1]
-json.dump(known, open(OUT, "w"), indent=0)
-print(len([i for i in ids if i in known]), "of", len(ids), "found")
+    return m[1] if m else None
+
+
+def paths(number, console, name):
+    """A page's address is made from the card's name; signs are written in more than one way."""
+    flat = lambda s: re.sub(r"-+", "-", re.sub(r"[\s#.,:!?/]+", "-", s.lower())).strip("-")
+    names = dict.fromkeys([flat(name), flat(name.replace("'", "")), flat(name.replace("&", "")), flat(name.replace(" #", " #"))])
+    tail = number.lower()
+    ends = ["1st-edition-" + tail, tail] if number.startswith("LOB") else [tail]
+    return [f"{console}/{n}-{e}" for e in ends for n in names]
+
+
+def main():
+    known, tried = json.load(open(OUT)), 0
+    try:
+        for i in lines("ids.txt"):
+            if i.isdigit() and i not in known:
+                h = picture(i)
+                print(i, h or "no picture", flush=True)
+                if h:
+                    known[i] = h
+        for row in lines("cards.txt"):
+            part = row.split("\t")
+            if len(part) != 3 or part[0] in known:
+                continue
+            for p in paths(*part):
+                h = picture(p, part[0])
+                if h:
+                    known[part[0]] = h
+                    break
+            tried += 1
+            print(part[0], part[2], known.get(part[0], "not found"), flush=True)
+    except (Stop, OSError) as e:
+        print(e)
+    json.dump(known, open(OUT, "w"), indent=0)
+    print(len(known), "pictures")
+
+
+main()

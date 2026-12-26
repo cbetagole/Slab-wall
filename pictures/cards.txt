@@ -1,0 +1,217 @@
+LOB-000	yugioh-legend-of-blue-eyes-white-dragon	Tri-Horned Dragon
+LOB-001	yugioh-legend-of-blue-eyes-white-dragon	Blue-Eyes White Dragon
+LOB-002	yugioh-legend-of-blue-eyes-white-dragon	Hitotsu-Me Giant
+LOB-003	yugioh-legend-of-blue-eyes-white-dragon	Flame Swordsman
+LOB-004	yugioh-legend-of-blue-eyes-white-dragon	Skull Servant
+LOB-005	yugioh-legend-of-blue-eyes-white-dragon	Dark Magician
+LOB-006	yugioh-legend-of-blue-eyes-white-dragon	Gaia the Fierce Knight
+LOB-007	yugioh-legend-of-blue-eyes-white-dragon	Celtic Guardian
+LOB-008	yugioh-legend-of-blue-eyes-white-dragon	Basic Insect
+LOB-009	yugioh-legend-of-blue-eyes-white-dragon	Mammoth Graveyard
+LOB-010	yugioh-legend-of-blue-eyes-white-dragon	Silver Fang
+LOB-011	yugioh-legend-of-blue-eyes-white-dragon	Dark Gray
+LOB-012	yugioh-legend-of-blue-eyes-white-dragon	Trial of Hell
+LOB-013	yugioh-legend-of-blue-eyes-white-dragon	Nemuriko
+LOB-014	yugioh-legend-of-blue-eyes-white-dragon	The 13th Grave
+LOB-015	yugioh-legend-of-blue-eyes-white-dragon	Charubin the Fire Knight
+LOB-016	yugioh-legend-of-blue-eyes-white-dragon	Flame Manipulator
+LOB-017	yugioh-legend-of-blue-eyes-white-dragon	Monster Egg
+LOB-018	yugioh-legend-of-blue-eyes-white-dragon	Firegrass
+LOB-019	yugioh-legend-of-blue-eyes-white-dragon	Darkfire Dragon
+LOB-020	yugioh-legend-of-blue-eyes-white-dragon	Dark King of the Abyss
+LOB-021	yugioh-legend-of-blue-eyes-white-dragon	Fiend Reflection #2
+LOB-022	yugioh-legend-of-blue-eyes-white-dragon	Fusionist
+LOB-023	yugioh-legend-of-blue-eyes-white-dragon	Turtle Tiger
+LOB-024	yugioh-legend-of-blue-eyes-white-dragon	Petit Dragon
+LOB-025	yugioh-legend-of-blue-eyes-white-dragon	Petit Angel
+LOB-026	yugioh-legend-of-blue-eyes-white-dragon	Hinotama Soul
+LOB-027	yugioh-legend-of-blue-eyes-white-dragon	Aqua Madoor
+LOB-028	yugioh-legend-of-blue-eyes-white-dragon	Kagemusha of the Blue Flame
+LOB-029	yugioh-legend-of-blue-eyes-white-dragon	Flame Ghost
+LOB-030	yugioh-legend-of-blue-eyes-white-dragon	Two-Mouth Darkruler
+LOB-031	yugioh-legend-of-blue-eyes-white-dragon	Dissolverock
+LOB-032	yugioh-legend-of-blue-eyes-white-dragon	Root Water
+LOB-033	yugioh-legend-of-blue-eyes-white-dragon	The Furious Sea King
+LOB-034	yugioh-legend-of-blue-eyes-white-dragon	Green Phantom King
+LOB-035	yugioh-legend-of-blue-eyes-white-dragon	Ray & Temperature
+LOB-036	yugioh-legend-of-blue-eyes-white-dragon	King Fog
+LOB-037	yugioh-legend-of-blue-eyes-white-dragon	Mystical Sheep #2
+LOB-038	yugioh-legend-of-blue-eyes-white-dragon	Masaki the Legendary Swordsman
+LOB-039	yugioh-legend-of-blue-eyes-white-dragon	Kurama
+LOB-040	yugioh-legend-of-blue-eyes-white-dragon	Legendary Sword
+LOB-041	yugioh-legend-of-blue-eyes-white-dragon	Beast Fangs
+LOB-042	yugioh-legend-of-blue-eyes-white-dragon	Violet Crystal
+LOB-043	yugioh-legend-of-blue-eyes-white-dragon	Book of Secret Arts
+LOB-044	yugioh-legend-of-blue-eyes-white-dragon	Power of Kaishin
+LOB-045	yugioh-legend-of-blue-eyes-white-dragon	Dragon Capture Jar
+LOB-046	yugioh-legend-of-blue-eyes-white-dragon	Forest
+LOB-047	yugioh-legend-of-blue-eyes-white-dragon	Wasteland
+LOB-048	yugioh-legend-of-blue-eyes-white-dragon	Mountain
+LOB-049	yugioh-legend-of-blue-eyes-white-dragon	Sogen
+LOB-050	yugioh-legend-of-blue-eyes-white-dragon	Umi
+LOB-051	yugioh-legend-of-blue-eyes-white-dragon	Yami
+LOB-052	yugioh-legend-of-blue-eyes-white-dragon	Dark Hole
+LOB-053	yugioh-legend-of-blue-eyes-white-dragon	Raigeki
+LOB-054	yugioh-legend-of-blue-eyes-white-dragon	Red Medicine
+LOB-055	yugioh-legend-of-blue-eyes-white-dragon	Sparks
+LOB-056	yugioh-legend-of-blue-eyes-white-dragon	Hinotama
+LOB-057	yugioh-legend-of-blue-eyes-white-dragon	Fissure
+LOB-058	yugioh-legend-of-blue-eyes-white-dragon	Trap Hole
+LOB-059	yugioh-legend-of-blue-eyes-white-dragon	Polymerization
+LOB-060	yugioh-legend-of-blue-eyes-white-dragon	Remove Trap
+LOB-061	yugioh-legend-of-blue-eyes-white-dragon	Two-Pronged Attack
+LOB-062	yugioh-legend-of-blue-eyes-white-dragon	Mystical Elf
+LOB-063	yugioh-legend-of-blue-eyes-white-dragon	Tyhone
+LOB-064	yugioh-legend-of-blue-eyes-white-dragon	Beaver Warrior
+LOB-065	yugioh-legend-of-blue-eyes-white-dragon	Gravedigger Ghoul
+LOB-066	yugioh-legend-of-blue-eyes-white-dragon	Curse of Dragon
+LOB-067	yugioh-legend-of-blue-eyes-white-dragon	Karbonala Warrior
+LOB-068	yugioh-legend-of-blue-eyes-white-dragon	Giant Soldier of Stone
+LOB-069	yugioh-legend-of-blue-eyes-white-dragon	Uraby
+LOB-070	yugioh-legend-of-blue-eyes-white-dragon	Red-Eyes Black Dragon
+LOB-071	yugioh-legend-of-blue-eyes-white-dragon	Reaper of the Cards
+LOB-072	yugioh-legend-of-blue-eyes-white-dragon	Witty Phantom
+LOB-073	yugioh-legend-of-blue-eyes-white-dragon	Larvas
+LOB-074	yugioh-legend-of-blue-eyes-white-dragon	Hard Armor
+LOB-075	yugioh-legend-of-blue-eyes-white-dragon	Man Eater
+LOB-076	yugioh-legend-of-blue-eyes-white-dragon	M-Warrior #1
+LOB-077	yugioh-legend-of-blue-eyes-white-dragon	M-Warrior #2
+LOB-078	yugioh-legend-of-blue-eyes-white-dragon	Spirit of the Harp
+LOB-079	yugioh-legend-of-blue-eyes-white-dragon	Armaill
+LOB-080	yugioh-legend-of-blue-eyes-white-dragon	Terra the Terrible
+LOB-081	yugioh-legend-of-blue-eyes-white-dragon	Frenzied Panda
+LOB-082	yugioh-legend-of-blue-eyes-white-dragon	Kumootoko
+LOB-083	yugioh-legend-of-blue-eyes-white-dragon	Meda Bat
+LOB-084	yugioh-legend-of-blue-eyes-white-dragon	Enchanting Mermaid
+LOB-085	yugioh-legend-of-blue-eyes-white-dragon	Fireyarou
+LOB-086	yugioh-legend-of-blue-eyes-white-dragon	Dragoness the Wicked Knight
+LOB-087	yugioh-legend-of-blue-eyes-white-dragon	One-Eyed Shield Dragon
+LOB-088	yugioh-legend-of-blue-eyes-white-dragon	Dark Energy
+LOB-089	yugioh-legend-of-blue-eyes-white-dragon	Laser Cannon Armor
+LOB-090	yugioh-legend-of-blue-eyes-white-dragon	Vile Germs
+LOB-091	yugioh-legend-of-blue-eyes-white-dragon	Silver Bow and Arrow
+LOB-092	yugioh-legend-of-blue-eyes-white-dragon	Dragon Treasure
+LOB-093	yugioh-legend-of-blue-eyes-white-dragon	Electro-Whip
+LOB-094	yugioh-legend-of-blue-eyes-white-dragon	Mystical Moon
+LOB-095	yugioh-legend-of-blue-eyes-white-dragon	Stop Defense
+LOB-096	yugioh-legend-of-blue-eyes-white-dragon	Machine Conversion Factory
+LOB-097	yugioh-legend-of-blue-eyes-white-dragon	Raise Body Heat
+LOB-098	yugioh-legend-of-blue-eyes-white-dragon	Follow Wind
+LOB-099	yugioh-legend-of-blue-eyes-white-dragon	Goblin's Secret Remedy
+LOB-100	yugioh-legend-of-blue-eyes-white-dragon	Final Flame
+LOB-101	yugioh-legend-of-blue-eyes-white-dragon	Swords of Revealing Light
+LOB-102	yugioh-legend-of-blue-eyes-white-dragon	Metal Dragon
+LOB-103	yugioh-legend-of-blue-eyes-white-dragon	Spike Seadra
+LOB-104	yugioh-legend-of-blue-eyes-white-dragon	Tripwire Beast
+LOB-105	yugioh-legend-of-blue-eyes-white-dragon	Skull Red Bird
+LOB-106	yugioh-legend-of-blue-eyes-white-dragon	Armed Ninja
+LOB-107	yugioh-legend-of-blue-eyes-white-dragon	Flower Wolf
+LOB-108	yugioh-legend-of-blue-eyes-white-dragon	Man-Eater Bug
+LOB-109	yugioh-legend-of-blue-eyes-white-dragon	Sand Stone
+LOB-110	yugioh-legend-of-blue-eyes-white-dragon	Hane-Hane
+LOB-111	yugioh-legend-of-blue-eyes-white-dragon	Misairuzame
+LOB-112	yugioh-legend-of-blue-eyes-white-dragon	Steel Ogre Grotto #1
+LOB-113	yugioh-legend-of-blue-eyes-white-dragon	Lesser Dragon
+LOB-114	yugioh-legend-of-blue-eyes-white-dragon	Darkworld Thorns
+LOB-115	yugioh-legend-of-blue-eyes-white-dragon	Drooling Lizard
+LOB-116	yugioh-legend-of-blue-eyes-white-dragon	Armored Starfish
+LOB-117	yugioh-legend-of-blue-eyes-white-dragon	Succubus Knight
+LOB-118	yugioh-legend-of-blue-eyes-white-dragon	Monster Reborn
+LOB-119	yugioh-legend-of-blue-eyes-white-dragon	Pot of Greed
+LOB-120	yugioh-legend-of-blue-eyes-white-dragon	Right Leg of the Forbidden One
+LOB-121	yugioh-legend-of-blue-eyes-white-dragon	Left Leg of the Forbidden One
+LOB-122	yugioh-legend-of-blue-eyes-white-dragon	Right Arm of the Forbidden One
+LOB-123	yugioh-legend-of-blue-eyes-white-dragon	Left Arm of the Forbidden One
+LOB-124	yugioh-legend-of-blue-eyes-white-dragon	Exodia the Forbidden One
+LOB-125	yugioh-legend-of-blue-eyes-white-dragon	Gaia the Dragon Champion
+MOV-EN003	yugioh-movie-pack	Watapon
+MOV-EN004	yugioh-movie-pack	Pyramid of Light
+JMP-001	yugioh-shonen-jump-promo	Blue-Eyes White Dragon
+JMP-002	yugioh-shonen-jump-promo	Red-Eyes Black Dragon
+JMP-EN003	yugioh-shonen-jump-promo	Archfiend of Gilfer
+JMP-EN004	yugioh-shonen-jump-promo	Obelisk the Tormentor
+JMP-EN006	yugioh-shonen-jump-promo	Unity
+JMP-EN007	yugioh-shonen-jump-promo	Yu-Jo Friendship
+JMP-EN008	yugioh-shonen-jump-promo	Judgment of the Pharaoh
+JMP-EN009	yugioh-shonen-jump-promo	Magician's Valkyria
+JMP-EN010	yugioh-shonen-jump-promo	Toon Dark Magician Girl
+JMP-EN011	yugioh-shonen-jump-promo	Victory Dragon
+JMP-EN012	yugioh-shonen-jump-promo	Elemental HERO Stratos
+JMP-EN013	yugioh-shonen-jump-promo	Elemental HERO Ocean
+JMP-EN014	yugioh-shonen-jump-promo	Green Baboon, Defender of the Forest
+JMP-EN015	yugioh-shonen-jump-promo	Dreadscythe Harvester
+JMP-EN016	yugioh-shonen-jump-promo	The Wicked Eraser
+JMP-EN017	yugioh-shonen-jump-promo	The Wicked Avatar
+JMP-EN018	yugioh-shonen-jump-promo	The Wicked Dreadroot
+JMP-EN019	yugioh-shonen-jump-promo	Blast Sphere
+JMP-EN020	yugioh-shonen-jump-promo	Copycat
+JMP-EN021	yugioh-shonen-jump-promo	Relieve Monster
+JMP-EN022	yugioh-shonen-jump-promo	Cloning
+JMP-EN023	yugioh-shonen-jump-promo	Van'Dalgyon the Dark Dragon Lord
+JMP-EN024	yugioh-shonen-jump-promo	Cyber Dinosaur
+JMP-EN025	yugioh-shonen-jump-promo	Exodius the Ultimate Forbidden Lord
+JMP-EN026	yugioh-shonen-jump-promo	Dragonic Knight
+JMP-EN027	yugioh-shonen-jump-promo	Arcana Force EX - The Light Ruler
+JMP-EN028	yugioh-shonen-jump-promo	Gandora the Dragon of Destruction
+JMP-EN029	yugioh-shonen-jump-promo	Dandylion
+JMP-EN030	yugioh-shonen-jump-promo	Red-Eyes Darkness Metal Dragon
+JMP-EN031	yugioh-shonen-jump-promo	Chimeratech Fortress Dragon
+JMP-EN032	yugioh-shonen-jump-promo	Beast King Barbaros
+JMP-EN033	yugioh-shonen-jump-promo	Tragoedia
+JMP-EN034	yugioh-shonen-jump-promo	Genesis Dragon
+JMP-EN035	yugioh-shonen-jump-promo	Orichalcos Shunoros
+JMP-EN036	yugioh-shonen-jump-promo	Darkness Neosphere
+JMP-EN037	yugioh-shonen-jump-promo	Obelisk the Tormentor
+JMP-EN038	yugioh-shonen-jump-promo	Cyber Eltanin
+JMP-EN039	yugioh-shonen-jump-promo	Hundred Eyes Dragon
+JMP-EN040	yugioh-shonen-jump-promo	Golem Dragon
+JMP-EN041	yugioh-shonen-jump-promo	The Tyrant Neptune
+JMP-EN042	yugioh-shonen-jump-promo	Transforming Sphere
+JMP-EN043	yugioh-shonen-jump-promo	Malefic Stardust Dragon
+JMP-EN044	yugioh-shonen-jump-promo	Dark End Dragon
+JMP-EN045	yugioh-shonen-jump-promo	The Winged Dragon of Ra
+JMP-EN046	yugioh-shonen-jump-promo	Lightning Warrior
+JMP-EN047	yugioh-shonen-jump-promo	Seven Swords Warrior
+JMP-EN048	yugioh-shonen-jump-promo	Malefic Truth Dragon
+JMP-EN049	yugioh-shonen-jump-promo	Dark Magician
+JMP-EN050	yugioh-shonen-jump-promo	Meklord Astro Mekanikle
+JMP-EN051	yugioh-shonen-jump-promo	T.G. Hyper Librarian
+JMP-EN052	yugioh-shonen-jump-promo	Meklord Emperor Granel
+JMP-EN053	yugioh-shonen-jump-promo	Meklord Emperor Wisel
+JMP-EN054	yugioh-shonen-jump-promo	Sephylon, the Ultimate Timelord
+JMP-EN055	yugioh-shonen-jump-promo	Shooting Quasar Dragon
+JMP-EN056	yugioh-shonen-jump-promo	Endless Decay
+JMP-EN057	yugioh-shonen-jump-promo	The Supremacy Sun
+JMP-EN058	yugioh-shonen-jump-promo	X-Saber Souza
+JMP-EN059	yugioh-shonen-jump-promo	Number 30: Acid Golem of Destruction
+JMP-EN060	yugioh-shonen-jump-promo	Number 16: Shock Master
+JMP-EN061	yugioh-shonen-jump-promo	Slifer the Sky Dragon
+JMP-EN062	yugioh-shonen-jump-promo	Superdreadnought Rail Cannon Gustav Max
+JMP-EN063	yugioh-shonen-jump-promo	Number 40: Gimmick Puppet of Strings
+JMP-EN064	yugioh-shonen-jump-promo	Number 88: Gimmick Puppet of Leo
+JMP-EN065	yugioh-shonen-jump-promo	Zubaba General
+JMP-EN066	yugioh-shonen-jump-promo	Vulcan the Divine
+JMP-EN067	yugioh-shonen-jump-promo	Archfiend Commander
+JMP-EN068	yugioh-shonen-jump-promo	Blue-Eyes White Dragon
+JMP-EN069	yugioh-shonen-jump-promo	Black Luster Soldier - Envoy of the Evening Twilight
+JMP-EN070	yugioh-shonen-jump-promo	Ebon Illusion Magician
+JMP-EN071	yugioh-shonen-jump-promo	Elemental HERO Core
+JMP-EN072	yugioh-shonen-jump-promo	Ultimaya Tzolkin
+JMP-EN073	yugioh-shonen-jump-promo	Frightfur Tiger
+JMP-EN074	yugioh-shonen-jump-promo	Beast-Eyes Pendulum Dragon
+JMP-EN075	yugioh-shonen-jump-promo	Dystopia the Despondent
+JMP-EN076	yugioh-shonen-jump-promo	Relinkuriboh
+JMP-EN077	yugioh-shonen-jump-promo	Number S0: Utopic ZEXAL
+JMP-EN078	yugioh-shonen-jump-promo	Masked HERO Blast
+JMP-EN079	yugioh-shonen-jump-promo	Odd-Eyes Persona Dragon
+JMP-EN080	yugioh-shonen-jump-promo	Apprentice Illusion Magician
+JMP-EN081	yugioh-shonen-jump-promo	Galaxy-Eyes Cipher Blade Dragon
+JMP-EN082	yugioh-shonen-jump-promo	Linkuriboh
+JMP-EN083	yugioh-shonen-jump-promo	Trickstar Crimson Heart
+JMP-EN084	yugioh-shonen-jump-promo	Summon Sorceress
+JMP-EN085	yugioh-shonen-jump-promo	Shooting Riser Dragon
+JMP-EN086	yugioh-shonen-jump-promo	Chaos Emperor Dragon - Envoy of the End
+JMP-EN087	yugioh-shonen-jump-promo	Darkness Metal, the Dragon of Dark Steel
+JMP-EN088	yugioh-shonen-jump-promo	Trishula, the Dragon of Icy Imprisonment
+JMP-EN089	yugioh-shonen-jump-promo	Judgment, the Dragon of Heaven
+JMP-EN090	yugioh-shonen-jump-promo	Dark Armed, the Dragon of Annihilation
