@@ -288,6 +288,12 @@ function detail(id) {
 // ---------- past sales of the open card, from the CompSniper connector ----------
 // Lists are saved, so a card is only looked up again after a month or when you ask: every lookup uses one of your CompSniper searches.
 const sniperKey = () => { try { return localStorage.getItem('slabwall.sniper') || '' } catch { return '' } };
+const setSniperKey = k => { if (!/^cs_\S{8,}$/.test(k)) { toast('A CompSniper key starts with cs_'); return false } try { localStorage.setItem('slabwall.sniper', k); return true } catch { toast('This browser won’t save the key.'); return false } };
+function sniperSetup() {
+  const on1 = !!sniperKey(); sheet(head('CompSniper') + `<p class="mute">Shows two years of eBay sales on each card. Your key stays on this device.</p><label>${on1 ? 'New key' : 'Key'}<input id="ck" type="password" autocomplete="off" autocapitalize="off" placeholder="cs_"></label><button class="btn" id="ok" style="margin-top:14px">Save and try it</button><a class="btn dk" href="https://compsniper.com/" target="_blank" rel="noopener" style="margin-top:10px">Get a free key</a>${on1 ? '<button class="lnk del" id="rm">Remove key</button>' : ''}`);
+  on('ok', () => { if (!setSniperKey($('ck').value.trim())) return; const c = held().filter(c => c.co !== 'Raw' && !Dx().sales?.[saleKey(c)]).sort((a, b) => worth(b) - worth(a))[0] || held()[0]; close(); render(); if (c) { detail(c.id); $('sls')?.scrollIntoView({ block: 'center' }) } });
+  on('rm', () => { localStorage.removeItem('slabwall.sniper'); close(); render(); toast('Key removed.') });
+}
 cap.mcp = { async callTool(_, tool, input) {
   const key = sniperKey(); if (!key) throw { code: 'server_not_connected' }; const url = 'https://api.compsniper.com/v1/' + (tool === 'get_sold_history' ? 'research/sold' : 'scrape') + '?' + new URLSearchParams(input); let r;
   try { r = await fetch(url, { headers: { Authorization: 'Bearer ' + key } }) } catch { throw { code: navigator.onLine === false ? 'offline' : 'blocked_page' } }
@@ -309,7 +315,7 @@ function getSales(c, older) {
   })().finally(() => salesBusy.delete(id));
   salesBusy.set(id, job); return job;
 }
-const salesWhy = e => { if (e?.code === 'bad_key') return 'connect'; if (e?.code === 'blocked_page') return 'CompSniper didn’t answer this page.'; if (e?.code === 'offline') return 'You’re offline.'; const m = (e?.message || '') + JSON.stringify(e?.result?.structuredContent || ''); return /quota|allowance|used up/i.test(m) ? 'You’ve used this month’s CompSniper searches.' : /server_not|needs_reauth|selection/.test(e?.code || '') ? 'connect' : /not_granted|consent|blocked|approval|cancelled/.test(e?.code || '') ? 'Slab Wall needs your OK to use CompSniper.' : /rate/i.test((e?.code || '') + m) ? 'CompSniper is busy. Try again in a minute.' : 'The sales didn’t load.' };
+const salesWhy = e => { if (e?.code === 'bad_key') { toast('CompSniper didn’t accept that key.'); return 'connect' } if (e?.code === 'blocked_page') return 'CompSniper blocked this website from reading its answer.'; if (e?.code === 'offline') return 'You’re offline.'; const m = (e?.message || '') + JSON.stringify(e?.result?.structuredContent || ''); return /quota|allowance|used up/i.test(m) ? 'You’ve used this month’s CompSniper searches.' : /server_not|needs_reauth|selection/.test(e?.code || '') ? 'connect' : /not_granted|consent|blocked|approval|cancelled/.test(e?.code || '') ? 'Slab Wall needs your OK to use CompSniper.' : /rate/i.test((e?.code || '') + m) ? 'CompSniper is busy. Try again in a minute.' : 'The sales didn’t load.' };
 function salesPanel(c, open) {
   const box = $('sls'); if (!box || Store.demo) return; const id = saleKey(c), here = () => box.isConnected; let all = false, why = '';
   const draw = () => {
@@ -317,7 +323,7 @@ function salesPanel(c, open) {
     if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>eBay sales</span><b>Show</b></button>'; return on('slo', () => { open = true; start(0) }) }
     const row = x => { const a = /^\d+$/.test(x[3]), t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(x[1])}</strong>`; return `<li>${a ? `<a href="https://www.ebay.com/itm/${x[3]}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
     box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S && !busy ? '<button class="btn dk sm" id="slr">Refresh</button>' : ''}</div>${L.length ? `<ul>${L.slice(0, all ? 400 : 8).map(row).join('')}</ul>` : ''}${busy ? '<p class="mute" role="status">Looking up sales</p>' : why === 'connect' ? '<label>CompSniper key<input id="slk" type="password" autocomplete="off" autocapitalize="off"></label><button class="btn" id="slv" style="margin-top:10px">Save key</button>' : why ? `<p class="mute">${esc(why)}</p>` : S && !L.length ? '<p class="mute">No matching sales in the last 2 years.</p>' : ''}${!busy && why !== 'connect' && (why || !S) ? '<button class="btn dk" id="slt" style="margin-top:10px">Try again</button>' : ''}${!busy && !why && L.length > 8 && !all ? `<button class="btn dk" id="sla">Show all ${L.length}</button>` : !busy && !why && S?.more ? '<button class="btn dk" id="slm">Look for older sales</button>' : ''}</div>`;
-    on('slv', () => { const k = $('slk').value.trim(); if (!/^cs_\S{8,}$/.test(k)) return toast('A CompSniper key starts with cs_'); try { localStorage.setItem('slabwall.sniper', k) } catch {} run() }); on('slr', () => run()); on('slt', () => run()); on('sla', () => { all = true; draw() }); on('slm', () => { all = true; run(true) });
+    on('slv', () => { if (setSniperKey($('slk').value.trim())) run() }); on('slr', () => run()); on('slt', () => run()); on('sla', () => { all = true; draw() }); on('slm', () => { all = true; run(true) });
   };
   const run = async older => { why = ''; if (!cap.mcp) { why = 'connect'; return draw() } const job = getSales(c, older); draw(); try { await job } catch (e) { why = salesWhy(e) } draw() };
   // wait a moment before a first lookup, so flipping through cards doesn't spend searches
@@ -353,11 +359,3 @@ async function live(c) {
 }
 function tilt() {
   const st = $('st'), sp = $('sp'); let dn = null, moved = 0, flip = 0; const set = (k, v) => sp.style.setProperty(k, v);
-  const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; set('--ry', x * 58 + 'deg'); set('--rx', -y * 40 + 'deg'); sp.querySelectorAll('.slab').forEach(s => { s.style.setProperty('--fx', 50 + x * 110 + '%'); s.style.setProperty('--fy', 50 + y * 90 + '%'); s.style.setProperty('--gx', 50 + x * 90 + '%'); s.style.setProperty('--gy', 40 + y * 90 + '%') }) };
-  st.onpointerdown = e => { dn = [e.clientX, e.clientY]; moved = 0; try { st.setPointerCapture(e.pointerId) } catch {} };
-  st.onpointermove = e => { if (dn) moved = Math.max(moved, Math.hypot(e.clientX - dn[0], e.clientY - dn[1])); if (dn && moved > 5 || !dn && e.pointerType === 'mouse') { sp.classList.add('drag'); move(e) } };
-  const up = e => { sp.classList.remove('drag'); if (dn && moved <= 5 && e.type === 'pointerup') { flip += 180; set('--fl', flip + 'deg') } dn = null; set('--rx', '0deg'); set('--ry', '0deg') }; st.onpointerup = up; st.onpointercancel = up; st.onpointerleave = e => { if (!dn) up(e) };
-}
-function value(id) {
-  const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
-  // what's typed into the guide boxes, kept beside the card
