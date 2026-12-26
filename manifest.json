@@ -1,0 +1,15 @@
+{
+ "name": "Slab Wall",
+ "short_name": "Slab Wall",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0c0d0e",
+ "theme_color": "#141517",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

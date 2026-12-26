@@ -1,0 +1,18 @@
+name: Find pictures
+on:
+  workflow_dispatch:
+  push:
+    paths: [pictures/ids.txt, .github/workflows/pictures.yml]
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 pictures/find.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pictures/pictures.json
+          git diff --cached --quiet || (git commit -m "Add picture addresses" && git push)
