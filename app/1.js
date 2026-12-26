@@ -138,7 +138,7 @@ function across(n) {
 }
 let shape = 0;
 const tool = (id, name, icon) => `<button id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}</button>`;
-const blank = () => { M.innerHTML = '<div class="blank"><button class="btn" id="first">New card</button></div>'; on('first', () => edit()) };
+const blank = () => { M.innerHTML = '<div class="blank"><button class="btn" id="first">New card</button><button class="btn dk" id="im">Import cards</button></div>'; on('im', importer); on('first', () => edit()) };
 V.wall = () => {
   const w = wall(), H = held();
   if (!H.length && !Store.ready) { shape = 0; return M.innerHTML = '<div class="vit room"><div class="shelf" style="height:220px"></div><div class="pass"></div></div>' }
