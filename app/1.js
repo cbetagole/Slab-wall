@@ -11,7 +11,7 @@ const link = u => /^https:\/\//.test(u || '') ? esc(u) : '#';
 const money = () => prefs.v === 'value'; // your own dollar amounts show on the Value tab only
 const Dx = () => Store.D, all = () => Store.list('cards'), held = () => all().filter(c => !c.sold);
 const get = id => Dx().cards[id];
-let prefs = { v: 'wall', wall: '', f: 'all' }; try { Object.assign(prefs, JSON.parse(localStorage.getItem('slabwall.ui') || '{}')) } catch {} if (!['wall', 'set', 'value'].includes(prefs.v)) prefs.v = 'wall';
+let prefs = { v: 'value', wall: '', f: 'all' }; try { Object.assign(prefs, JSON.parse(localStorage.getItem('slabwall.ui') || '{}')) } catch {} prefs.v = 'value'; // Portfolio opens first
 const savePrefs = () => { try { localStorage.setItem('slabwall.ui', JSON.stringify(prefs)) } catch {} };
 // A message with Undo waits while a sheet covers it, and a plain “Saved.” doesn't push it away. On screens where it would sit on buttons, it goes to the top.
 let tt; const hideToast = () => { if (dlg.open && $('toast').querySelector('button')) return void (tt = setTimeout(hideToast, 1500)); $('toast').hidden = true };
@@ -103,7 +103,7 @@ function render() {
 }
 const place = {}; // where you were on each tab; tapping the tab you're on goes to the top
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v; if (v === prefs.v) return scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); place[prefs.v] = scrollY; const y = place[v] || 0; go(v); if (y) scrollTo(0, y) };
-$('undemo').onclick = () => { Store.endDemo(); vlReset(); prefs.set = 'LOB'; enter = fresh = true; go('wall') };
+$('undemo').onclick = () => { Store.endDemo(); vlReset(); prefs.set = 'LOB'; enter = fresh = true; go('value') };
 
 // ---------- wall ----------
 const FULL = 100; // cards on one wall
@@ -138,10 +138,12 @@ function across(n) {
 }
 let shape = 0;
 const tool = (id, name, icon) => `<button id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}</button>`;
+const blank = () => { M.innerHTML = '<div class="blank"><button class="btn" id="first">New card</button></div>'; on('first', () => edit()) };
 V.wall = () => {
   const w = wall(), H = held();
   if (!H.length && !Store.ready) { shape = 0; return M.innerHTML = '<div class="vit room"><div class="shelf" style="height:220px"></div><div class="pass"></div></div>' }
-  if (!H.length) { shape = 0; M.innerHTML = `<div class="vit room ${enter ? 'enter' : ''}"><div class="shelf" style="height:220px"></div><div class="pass"></div></div><div class="empty"><h2>Your wall is empty</h2><p>Everything you add stays on this device.</p><button class="btn" id="rs">Restore a backup</button><button class="btn dk" id="first">Add a card</button><button class="btn dk" id="im">Import from PriceCharting or PSA</button><button class="btn ln" id="ex">See a filled example</button></div>`; enter = false; on('rs', restore); on('first', () => edit()); on('im', importer); return on('ex', example) }
+  if (!H.length) { shape = 0; return blank() }
+  if (!walls().length) { shape = 0; M.innerHTML = '<div class="blank"><button class="plus" id="nw" aria-label="New wall">+</button></div>'; return on('nw', () => frame(null)) }
   const ids = idsOf(w), n = ids.length, c = shape = across(n);
   const lean = i => { const k = Math.min(c, n - Math.floor(i / c) * c); return (((k - 1) / 2 - i % c) / c * 6.5).toFixed(2) }; // how far each case's far side shows, seen from the middle of the wall
   const slot = i => { const x = get(ids[i]); return `<button class="slot" data-s="${i}" style="--n:${Math.min(i, 20)};--dx:${lean(i)};--sy:${Math.floor(i / c) % 5 * 9 - 14}" aria-label="${esc(x.name)}, ${esc(x.co)} ${esc(x.grade)}">${slab(x)}</button>` };
@@ -358,3 +360,4 @@ function tilt() {
 }
 function value(id) {
   const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
+  // what's typed into the guide boxes, kept beside the card

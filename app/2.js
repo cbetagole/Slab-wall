@@ -1,4 +1,3 @@
-  // what's typed into the guide boxes, kept beside the card
   const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };
   const save = (v, s) => { const vals = (c.vals || []).filter(x => x.d !== iso()); vals.push({ d: iso(), v, s: s || '' }); Store.put('cards', { ...typed(), vals }); render(); detail(id); toast('Value updated.') };
   sheet(head('What’s it worth?') + `<p class="mute">${esc(c.name)}, ${esc(c.co)} ${esc(c.grade)}, ${esc(c.ed || '')}</p><label>Value today<input id="v" inputmode="decimal" placeholder="$" value="${c.vals?.length ? worth(c) : ''}"></label><h3 class="sub">Price guides</h3><div class="gd">${Object.entries(GUIDES).map(([k, n]) => { const g = guideOf(c, k); return `<a href="${where[k]}" target="_blank" rel="noopener">${n}</a><input id="g-${k}" inputmode="decimal" placeholder="$" aria-label="${n} price" value="${g ? g.v : ''}"><button class="btn dk sm" data-use="${k}">Use</button><small>${g ? 'As of ' + day(g.d) : 'No price yet'}</small>` }).join('')}</div><button class="btn" id="ok" style="margin-top:16px">Save</button><a class="btn ln" style="margin-top:10px" href="${soldUrl(c)}">See eBay sold prices</a>${cap.search ? '<button class="btn dk" id="ask" style="margin-top:10px">Ask Claude to find recent sales</button><div id="res"></div>' : ''}`, 'v');
@@ -99,7 +98,7 @@ function edit(id, pre = {}) {
     if (pick && pick.it.rar && norm(pick.set) === norm(set) && rawNo(pick.it.no) === rawNo(no)) x.rar = pick.it.rar; else if (o && (norm(o.set || '') !== norm(set) || rawNo(o.no) !== rawNo(no))) delete x.rar;
     if (photo) x.photo = photo; else { delete x.photo; if (o?.photo?.stock) x.plain = true } const v = $('va') && num($('va').value); if (v) x.vals = [{ d: iso(), v, s: '' }];
     Store.put('cards', x); drafts.delete(dk); 
-    let at = null; if (!o) { const w = wall(), L = idsOf(w); if (L.length < FULL) { at = L.length; saveWall(withIds(w, [...L, x.id])) } }
+    let at = null; if (!o && walls().length) { const w = wall(), L = idsOf(w); if (L.length < FULL) { at = L.length; saveWall(withIds(w, [...L, x.id])) } }
     close(); if (o) { render(); toast('Saved.'); return detail(o.id) } if (!$('toast').hidden) await new Promise(r => setTimeout(r, 300)); unveil(x, at);
   });
   on('rm', () => { Store.del('cards', id); close(); render(); undo(`${o.name} deleted.`, () => Store.put('cards', o)) });
