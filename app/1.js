@@ -293,14 +293,16 @@ function detail(id) {
 // ---------- past eBay sales of the open card ----------
 // The repository looks these up with CompSniper about once a month and saves them in sales/sales.json.
 const twoYears = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return iso(d) };
-// What the sales say a card is worth: the middle price of its last five sales within a year. One sale isn't enough to go on.
-const salesValue = S => { const y = new Date(S?.at || 0); y.setFullYear(y.getFullYear() - 1); const L = (S?.rows || []).filter(x => x[0] >= iso(y) && +x[1] > 0).slice(0, 5).map(x => +x[1]).sort((a, b) => a - b), n = L.length; return n < 2 ? null : { n, v: Math.round((n % 2 ? L[(n - 1) / 2] : (L[n / 2 - 1] + L[n / 2]) / 2) * 100) / 100 } };
+// What the sales say a card is worth: the middle price of its last five sales within a year. It takes three or more that roughly agree.
+const salesValue = S => { const y = new Date(S?.at || 0); y.setFullYear(y.getFullYear() - 1); const L = (S?.rows || []).filter(x => x[0] >= iso(y) && +x[1] > 0).slice(0, 5).map(x => +x[1]).sort((a, b) => a - b), n = L.length; return n < 3 || L[n - 1] > L[0] * 3 ? null : { n, v: Math.round((n % 2 ? L[(n - 1) / 2] : (L[n / 2 - 1] + L[n / 2]) / 2) * 100) / 100 } };
 // each new lookup updates the card's value, unless you typed one in since
 const EBAY = 'from eBay sales';
 function applySales() {
   if (Store.demo || !window.SALES) return;
   for (const c of held()) {
-    const S = window.SALES[saleKey(c)], g = S && salesValue(S), last = c.vals?.at(-1); if (!g || last?.s === EBAY && c.sv === S.at || last && !last.s && last.d >= S.at) continue;
+    const S = window.SALES[saleKey(c)], g = S && salesValue(S), last = c.vals?.at(-1); 
+    if (S && !g && last?.s === EBAY) { const vals = c.vals.filter(x => x.s !== EBAY), p = guideOf(c, 'pc'); Store.put('cards', { ...c, vals: vals.length || !p ? vals : [{ d: p.d, v: p.v, s: 'from ' + GUIDES.pc }] }); continue }
+    if (!g || last?.s === EBAY && c.sv === S.at || last && !last.s && last.d >= S.at) continue;
     const x = { ...c, guides: { ...c.guides }, sv: S.at }; for (const k of Object.keys(GUIDES)) { const o = guideOf(c, k); if (o) x.guides[k] = o } Store.put('cards', withVal(x, g.v, last && last.d > S.at ? last.d : S.at, EBAY));
   }
 }
