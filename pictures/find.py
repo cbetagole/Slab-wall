@@ -1,5 +1,5 @@
 """Looks up PriceCharting's picture address for each id in ids.txt and each card in cards.txt
-that isn't in pictures.json yet. cards.txt has: printed number, PriceCharting's set name, card name."""
+that isn't in pictures.json yet. cards.txt has: printed number, PriceCharting's set name or the card's id there, card name."""
 import json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,8 +66,9 @@ def main():
             part = row.split("\t")
             if len(part) != 3 or part[0] in known or missed.get(part[1], 0) >= 5:  # five misses in a row: this set is named another way
                 continue
-            for p in paths(*part):
-                h = picture(p, part[0])
+            by_id = part[1].isdigit()  # its page is known, so only the end of the number is checked
+            for p in [part[1]] if by_id else paths(*part):
+                h = picture(p, part[0].split("-")[-1] if by_id else part[0])
                 if h:
                     known[part[0]] = h
                     break

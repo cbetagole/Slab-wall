@@ -130,88 +130,88 @@ JMP-001	yugioh-shonen-jump-promo	Blue-Eyes White Dragon
 JMP-002	yugioh-shonen-jump-promo	Red-Eyes Black Dragon
 JMP-EN003	yugioh-shonen-jump-promo	Archfiend of Gilfer
 JMP-EN004	yugioh-shonen-jump-promo	Obelisk the Tormentor
-JMP-EN006	yugioh-shonen-jump-promo	Unity
-JMP-EN007	yugioh-shonen-jump-promo	Yu-Jo Friendship
-JMP-EN008	yugioh-shonen-jump-promo	Judgment of the Pharaoh
-JMP-EN009	yugioh-shonen-jump-promo	Magician's Valkyria
-JMP-EN010	yugioh-shonen-jump-promo	Toon Dark Magician Girl
-JMP-EN011	yugioh-shonen-jump-promo	Victory Dragon
-JMP-EN012	yugioh-shonen-jump-promo	Elemental HERO Stratos
-JMP-EN013	yugioh-shonen-jump-promo	Elemental HERO Ocean
-JMP-EN014	yugioh-shonen-jump-promo	Green Baboon, Defender of the Forest
-JMP-EN015	yugioh-shonen-jump-promo	Dreadscythe Harvester
-JMP-EN016	yugioh-shonen-jump-promo	The Wicked Eraser
-JMP-EN017	yugioh-shonen-jump-promo	The Wicked Avatar
-JMP-EN018	yugioh-shonen-jump-promo	The Wicked Dreadroot
-JMP-EN019	yugioh-shonen-jump-promo	Blast Sphere
-JMP-EN020	yugioh-shonen-jump-promo	Copycat
-JMP-EN021	yugioh-shonen-jump-promo	Relieve Monster
-JMP-EN022	yugioh-shonen-jump-promo	Cloning
-JMP-EN023	yugioh-shonen-jump-promo	Van'Dalgyon the Dark Dragon Lord
-JMP-EN024	yugioh-shonen-jump-promo	Cyber Dinosaur
-JMP-EN025	yugioh-shonen-jump-promo	Exodius the Ultimate Forbidden Lord
-JMP-EN026	yugioh-shonen-jump-promo	Dragonic Knight
-JMP-EN027	yugioh-shonen-jump-promo	Arcana Force EX - The Light Ruler
-JMP-EN028	yugioh-shonen-jump-promo	Gandora the Dragon of Destruction
-JMP-EN029	yugioh-shonen-jump-promo	Dandylion
-JMP-EN030	yugioh-shonen-jump-promo	Red-Eyes Darkness Metal Dragon
-JMP-EN031	yugioh-shonen-jump-promo	Chimeratech Fortress Dragon
-JMP-EN032	yugioh-shonen-jump-promo	Beast King Barbaros
-JMP-EN033	yugioh-shonen-jump-promo	Tragoedia
-JMP-EN034	yugioh-shonen-jump-promo	Genesis Dragon
-JMP-EN035	yugioh-shonen-jump-promo	Orichalcos Shunoros
-JMP-EN036	yugioh-shonen-jump-promo	Darkness Neosphere
-JMP-EN037	yugioh-shonen-jump-promo	Obelisk the Tormentor
-JMP-EN038	yugioh-shonen-jump-promo	Cyber Eltanin
-JMP-EN039	yugioh-shonen-jump-promo	Hundred Eyes Dragon
-JMP-EN040	yugioh-shonen-jump-promo	Golem Dragon
-JMP-EN041	yugioh-shonen-jump-promo	The Tyrant Neptune
-JMP-EN042	yugioh-shonen-jump-promo	Transforming Sphere
-JMP-EN043	yugioh-shonen-jump-promo	Malefic Stardust Dragon
-JMP-EN044	yugioh-shonen-jump-promo	Dark End Dragon
-JMP-EN045	yugioh-shonen-jump-promo	The Winged Dragon of Ra
-JMP-EN046	yugioh-shonen-jump-promo	Lightning Warrior
-JMP-EN047	yugioh-shonen-jump-promo	Seven Swords Warrior
-JMP-EN048	yugioh-shonen-jump-promo	Malefic Truth Dragon
-JMP-EN049	yugioh-shonen-jump-promo	Dark Magician
-JMP-EN050	yugioh-shonen-jump-promo	Meklord Astro Mekanikle
-JMP-EN051	yugioh-shonen-jump-promo	T.G. Hyper Librarian
-JMP-EN052	yugioh-shonen-jump-promo	Meklord Emperor Granel
-JMP-EN053	yugioh-shonen-jump-promo	Meklord Emperor Wisel
-JMP-EN054	yugioh-shonen-jump-promo	Sephylon, the Ultimate Timelord
-JMP-EN055	yugioh-shonen-jump-promo	Shooting Quasar Dragon
-JMP-EN056	yugioh-shonen-jump-promo	Endless Decay
-JMP-EN057	yugioh-shonen-jump-promo	The Supremacy Sun
-JMP-EN058	yugioh-shonen-jump-promo	X-Saber Souza
-JMP-EN059	yugioh-shonen-jump-promo	Number 30: Acid Golem of Destruction
-JMP-EN060	yugioh-shonen-jump-promo	Number 16: Shock Master
-JMP-EN061	yugioh-shonen-jump-promo	Slifer the Sky Dragon
-JMP-EN062	yugioh-shonen-jump-promo	Superdreadnought Rail Cannon Gustav Max
-JMP-EN063	yugioh-shonen-jump-promo	Number 40: Gimmick Puppet of Strings
-JMP-EN064	yugioh-shonen-jump-promo	Number 88: Gimmick Puppet of Leo
-JMP-EN065	yugioh-shonen-jump-promo	Zubaba General
-JMP-EN066	yugioh-shonen-jump-promo	Vulcan the Divine
-JMP-EN067	yugioh-shonen-jump-promo	Archfiend Commander
-JMP-EN068	yugioh-shonen-jump-promo	Blue-Eyes White Dragon
-JMP-EN069	yugioh-shonen-jump-promo	Black Luster Soldier - Envoy of the Evening Twilight
-JMP-EN070	yugioh-shonen-jump-promo	Ebon Illusion Magician
-JMP-EN071	yugioh-shonen-jump-promo	Elemental HERO Core
-JMP-EN072	yugioh-shonen-jump-promo	Ultimaya Tzolkin
-JMP-EN073	yugioh-shonen-jump-promo	Frightfur Tiger
-JMP-EN074	yugioh-shonen-jump-promo	Beast-Eyes Pendulum Dragon
-JMP-EN075	yugioh-shonen-jump-promo	Dystopia the Despondent
-JMP-EN076	yugioh-shonen-jump-promo	Relinkuriboh
-JMP-EN077	yugioh-shonen-jump-promo	Number S0: Utopic ZEXAL
-JMP-EN078	yugioh-shonen-jump-promo	Masked HERO Blast
-JMP-EN079	yugioh-shonen-jump-promo	Odd-Eyes Persona Dragon
-JMP-EN080	yugioh-shonen-jump-promo	Apprentice Illusion Magician
-JMP-EN081	yugioh-shonen-jump-promo	Galaxy-Eyes Cipher Blade Dragon
-JMP-EN082	yugioh-shonen-jump-promo	Linkuriboh
-JMP-EN083	yugioh-shonen-jump-promo	Trickstar Crimson Heart
-JMP-EN084	yugioh-shonen-jump-promo	Summon Sorceress
-JMP-EN085	yugioh-shonen-jump-promo	Shooting Riser Dragon
-JMP-EN086	yugioh-shonen-jump-promo	Chaos Emperor Dragon - Envoy of the End
-JMP-EN087	yugioh-shonen-jump-promo	Darkness Metal, the Dragon of Dark Steel
-JMP-EN088	yugioh-shonen-jump-promo	Trishula, the Dragon of Icy Imprisonment
-JMP-EN089	yugioh-shonen-jump-promo	Judgment, the Dragon of Heaven
-JMP-EN090	yugioh-shonen-jump-promo	Dark Armed, the Dragon of Annihilation
+JMP-EN006	2670261	Unity
+JMP-EN007	2670262	Yu-Jo Friendship
+JMP-EN008	2670263	Judgment of the Pharaoh
+JMP-EN009	2670264	Magician's Valkyria
+JMP-EN010	2670265	Toon Dark Magician Girl
+JMP-EN011	2670266	Victory Dragon
+JMP-EN012	2670267	Elemental HERO Stratos
+JMP-EN013	2670268	Elemental HERO Ocean
+JMP-EN014	2670269	Green Baboon, Defender of the Forest
+JMP-EN015	2670270	Dreadscythe Harvester
+JMP-EN016	2670271	The Wicked Eraser
+JMP-EN017	2670272	The Wicked Avatar
+JMP-EN018	2670273	The Wicked Dreadroot
+JMP-EN019	2670274	Blast Sphere
+JMP-EN020	2670275	Copycat
+JMP-EN021	2670276	Relieve Monster
+JMP-EN022	2670277	Cloning
+JMP-EN023	2670278	Van'Dalgyon the Dark Dragon Lord
+JMP-EN024	2670279	Cyber Dinosaur
+JMP-EN025	2670280	Exodius the Ultimate Forbidden Lord
+JMP-EN026	2670281	Dragonic Knight
+JMP-EN027	2670282	Arcana Force EX - The Light Ruler
+JMP-EN028	2670283	Gandora the Dragon of Destruction
+JMP-EN029	2670284	Dandylion
+JMP-EN030	2670285	Red-Eyes Darkness Metal Dragon
+JMP-EN031	2670286	Chimeratech Fortress Dragon
+JMP-EN032	2670287	Beast King Barbaros
+JMP-EN033	2670288	Tragoedia
+JMP-EN034	2670289	Genesis Dragon
+JMP-EN035	2670290	Orichalcos Shunoros
+JMP-EN036	2670291	Darkness Neosphere
+JMP-EN037	2670292	Obelisk the Tormentor
+JMP-EN038	2670293	Cyber Eltanin
+JMP-EN039	2670294	Hundred Eyes Dragon
+JMP-EN040	2670295	Golem Dragon
+JMP-EN041	2670296	The Tyrant Neptune
+JMP-EN042	2670297	Transforming Sphere
+JMP-EN043	2670298	Malefic Stardust Dragon
+JMP-EN044	2670299	Dark End Dragon
+JMP-EN045	2670300	The Winged Dragon of Ra
+JMP-EN046	2670301	Lightning Warrior
+JMP-EN047	2670302	Seven Swords Warrior
+JMP-EN048	2670303	Malefic Truth Dragon
+JMP-EN049	2670304	Dark Magician
+JMP-EN050	2670305	Meklord Astro Mekanikle
+JMP-EN051	2670306	T.G. Hyper Librarian
+JMP-EN052	2670307	Meklord Emperor Granel
+JMP-EN053	2670308	Meklord Emperor Wisel
+JMP-EN054	2670309	Sephylon, the Ultimate Timelord
+JMP-EN055	2670310	Shooting Quasar Dragon
+JMP-EN056	2670311	Endless Decay
+JMP-EN057	2670312	The Supremacy Sun
+JMP-EN058	2670313	X-Saber Souza
+JMP-EN059	2670344	Number 30: Acid Golem of Destruction
+JMP-EN060	2670314	Number 16: Shock Master
+JMP-EN061	2670315	Slifer the Sky Dragon
+JMP-EN062	2670316	Superdreadnought Rail Cannon Gustav Max
+JMP-EN063	2670317	Number 40: Gimmick Puppet of Strings
+JMP-EN064	2670318	Number 88: Gimmick Puppet of Leo
+JMP-EN065	2670319	Zubaba General
+JMP-EN066	2670320	Vulcan the Divine
+JMP-EN067	2670321	Archfiend Commander
+JMP-EN068	2670345	Blue-Eyes White Dragon
+JMP-EN069	2670322	Black Luster Soldier - Envoy of the Evening Twilight
+JMP-EN070	2670323	Ebon Illusion Magician
+JMP-EN071	2670324	Elemental HERO Core
+JMP-EN072	2670325	Ultimaya Tzolkin
+JMP-EN073	2670326	Frightfur Tiger
+JMP-EN074	2670327	Beast-Eyes Pendulum Dragon
+JMP-EN075	2670328	Dystopia the Despondent
+JMP-EN076	2670329	Relinkuriboh
+JMP-EN077	2670330	Number S0: Utopic ZEXAL
+JMP-EN078	2670332	Masked HERO Blast
+JMP-EN079	2670331	Odd-Eyes Persona Dragon
+JMP-EN080	2670335	Apprentice Illusion Magician
+JMP-EN081	2670333	Galaxy-Eyes Cipher Blade Dragon
+JMP-EN082	2670334	Linkuriboh
+JMP-EN083	2670336	Trickstar Crimson Heart
+JMP-EN084	2670337	Summon Sorceress
+JMP-EN085	2670338	Shooting Riser Dragon
+JMP-EN086	2670339	Chaos Emperor Dragon - Envoy of the End
+JMP-EN087	2670340	Darkness Metal, the Dragon of Dark Steel
+JMP-EN088	2670341	Trishula, the Dragon of Icy Imprisonment
+JMP-EN089	2670342	Judgment, the Dragon of Heaven
+JMP-EN090	2670343	Dark Armed, the Dragon of Annihilation
