@@ -1,0 +1,1392 @@
+[
+ {
+  "keyword": "2002 Yu-Gi-Oh Legend of Blue Eyes 1st Edition Flame Swordsman 003",
+  "grade": "10",
+  "status": 200,
+  "body": {
+   "keyword": "2002 Yu-Gi-Oh Legend of Blue Eyes 1st Edition Flame Swordsman 003",
+   "marketplace": "psa",
+   "card": {
+    "specId": "2466471",
+    "description": "2002 YU-GI-OH! LOB-LEGEND OF BLUE EYES WHITE DRAGON 003 FLAME SWORDSMAN 1ST EDITION-ASIAN-ENGLISH",
+    "subject": "FLAME SWORDSMAN",
+    "cardNumber": "#003",
+    "setName": "YU-GI-OH! LOB-LEGEND OF BLUE EYES WHITE DRAGON",
+    "year": "2002",
+    "category": "TCG Cards",
+    "populationUrl": "https://www.psacard.com/pop/tcg-cards/2002/yu-gi-oh-lob-legend-blue-eyes-white-dragon/54244"
+   },
+   "otherMatches": [
+    {
+     "specId": "464243",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 003 Flame Swordsman 1st Edition",
+     "subject": "Flame Swordsman 1st Edition",
+     "cardNumber": "003",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2486286",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon A003 Flame Swordsman 1st Edition-Australia",
+     "subject": "Flame Swordsman 1st Edition-Australia",
+     "cardNumber": "A003",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2901420",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon P003 Flame Swordsman 1st Edition-Portuguese",
+     "subject": "Flame Swordsman 1st Edition-Portuguese",
+     "cardNumber": "P003",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2592356",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon S003 Flame Swordsman 1st Edition-Spanish",
+     "subject": "Flame Swordsman 1st Edition-Spanish",
+     "cardNumber": "S003",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2062565",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 003 Flame Swordsman",
+     "subject": "Flame Swordsman",
+     "cardNumber": "003",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    }
+   ],
+   "timeRangeMonths": 24,
+   "priceByGrade": [
+    {
+     "grade": "10",
+     "outliersLikely": false,
+     "sales": 2,
+     "averagePrice": 573.99,
+     "minPrice": 388,
+     "maxPrice": 759.99,
+     "latestPrice": 388,
+     "totalValue": 1147.99
+    },
+    {
+     "grade": "9",
+     "outliersLikely": false,
+     "sales": 1,
+     "averagePrice": 119,
+     "minPrice": 119,
+     "maxPrice": 119,
+     "latestPrice": 119,
+     "totalValue": 119
+    },
+    {
+     "grade": "8",
+     "outliersLikely": false,
+     "sales": 3,
+     "averagePrice": 55.39,
+     "minPrice": 35,
+     "maxPrice": 66,
+     "latestPrice": 66,
+     "totalValue": 166.18
+    },
+    {
+     "grade": "7",
+     "outliersLikely": false,
+     "sales": 3,
+     "averagePrice": 33.66,
+     "minPrice": 15.99,
+     "maxPrice": 49.99,
+     "latestPrice": 49.99,
+     "totalValue": 100.98
+    },
+    {
+     "grade": "6",
+     "outliersLikely": false,
+     "sales": 1,
+     "averagePrice": 45,
+     "minPrice": 45,
+     "maxPrice": 45,
+     "latestPrice": 45,
+     "totalValue": 45
+    }
+   ],
+   "population": {
+    "total": 86,
+    "gemRate": 18.6,
+    "grades": [
+     {
+      "grade": "2",
+      "count": 2,
+      "withQualifier": 0
+     },
+     {
+      "grade": "5",
+      "count": 5,
+      "withQualifier": 0
+     },
+     {
+      "grade": "6",
+      "count": 5,
+      "withQualifier": 0
+     },
+     {
+      "grade": "7",
+      "count": 14,
+      "withQualifier": 0
+     },
+     {
+      "grade": "8",
+      "count": 21,
+      "withQualifier": 0
+     },
+     {
+      "grade": "9",
+      "count": 23,
+      "withQualifier": 0
+     },
+     {
+      "grade": "10",
+      "count": 16,
+      "withQualifier": 0
+     }
+    ]
+   },
+   "totalItems": 2,
+   "items": [
+    {
+     "saleId": "ebay-377193570958",
+     "saleDate": "2026-05-26T03:59:01.000Z",
+     "salePrice": 388,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "60649145",
+     "url": "https://www.ebay.com/itm/377193570958",
+     "imageUrl": "https://i.ebayimg.com/images/g/SAQAAeSwto1qCdlI/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-326234451136",
+     "saleDate": "2025-07-31T23:24:00.000Z",
+     "salePrice": 759.99,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "55057477",
+     "url": "https://www.ebay.com/itm/326234451136",
+     "imageUrl": "https://i.ebayimg.com/images/g/Y0AAAOSwAtxmvlqR/s-l1600.webp",
+     "possibleMismatch": false
+    }
+   ],
+   "summary": {
+    "count": 2,
+    "currency": "USD",
+    "median": 574,
+    "mean": 574,
+    "min": 388,
+    "max": 759.99,
+    "p25": 481,
+    "p75": 666.99,
+    "avgShipping": null
+   },
+   "scrapedAt": "2026-12-27T06:22:12.695Z"
+  }
+ },
+ {
+  "keyword": "2002 Yu-Gi-Oh Legend of Blue Eyes 1st Edition Follow Wind 098",
+  "grade": "10",
+  "status": 200,
+  "body": {
+   "keyword": "2002 Yu-Gi-Oh Legend of Blue Eyes 1st Edition Follow Wind 098",
+   "marketplace": "psa",
+   "card": {
+    "specId": "4700045",
+    "description": "2002 YU-GI-OH! LOB-LEGEND OF BLUE EYES WHITE DRAGON 098 FOLLOW WIND 1ST EDITION-ASIAN-ENGLISH",
+    "subject": "FOLLOW WIND",
+    "cardNumber": "#098",
+    "setName": "YU-GI-OH! LOB-LEGEND OF BLUE EYES WHITE DRAGON",
+    "year": "2002",
+    "category": "TCG Cards",
+    "populationUrl": "https://www.psacard.com/pop/tcg-cards/2002/yu-gi-oh-lob-legend-blue-eyes-white-dragon/54244"
+   },
+   "otherMatches": [
+    {
+     "specId": "464346",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 098 Follow Wind 1st Edition",
+     "subject": "Follow Wind 1st Edition",
+     "cardNumber": "098",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2850008",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 098 Follow Wind",
+     "subject": "Follow Wind",
+     "cardNumber": "098",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2548187",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 000 Tri-Horned Dragon 1st Edition-Asian-English",
+     "subject": "Tri-Horned Dragon 1st Edition-Asian-English",
+     "cardNumber": "000",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "464383",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 000 Tri-Horned Dragon 1st Edition",
+     "subject": "Tri-Horned Dragon 1st Edition",
+     "cardNumber": "000",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "464241",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 001 Blue-Eyes White Dragon 1st Edition",
+     "subject": "Blue-Eyes White Dragon 1st Edition",
+     "cardNumber": "001",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    }
+   ],
+   "timeRangeMonths": 24,
+   "priceByGrade": [
+    {
+     "grade": "10",
+     "outliersLikely": false,
+     "sales": 1,
+     "averagePrice": 49.99,
+     "minPrice": 49.99,
+     "maxPrice": 49.99,
+     "latestPrice": 49.99,
+     "totalValue": 49.99
+    }
+   ],
+   "population": {
+    "total": 4,
+    "gemRate": 75,
+    "grades": [
+     {
+      "grade": "9",
+      "count": 1,
+      "withQualifier": 0
+     },
+     {
+      "grade": "10",
+      "count": 3,
+      "withQualifier": 0
+     }
+    ]
+   },
+   "totalItems": 1,
+   "items": [
+    {
+     "saleId": "ebay-257145985745",
+     "saleDate": "2026-01-18T01:28:00.000Z",
+     "salePrice": 49.99,
+     "saleType": "FixedPrice",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "49133165",
+     "url": "https://www.ebay.com/itm/257145985745",
+     "imageUrl": "https://i.ebayimg.com/images/g/Bp8AAOSweo9mfOoL/s-l1600.webp",
+     "possibleMismatch": false
+    }
+   ],
+   "summary": {
+    "count": 1,
+    "currency": "USD",
+    "median": 49.99,
+    "mean": 49.99,
+    "min": 49.99,
+    "max": 49.99,
+    "p25": 49.99,
+    "p75": 49.99,
+    "avgShipping": null
+   },
+   "scrapedAt": "2026-12-27T06:22:32.255Z"
+  }
+ },
+ {
+  "keyword": "2002 Yu-Gi-Oh Legend of Blue Eyes 1st Edition Machine Conversion Factory 096",
+  "grade": "10",
+  "status": 200,
+  "body": {
+   "keyword": "2002 Yu-Gi-Oh Legend of Blue Eyes 1st Edition Machine Conversion Factory 096",
+   "marketplace": "psa",
+   "card": {
+    "specId": "464344",
+    "description": "2002 YU-GI-OH! LOB-LEGEND OF BLUE EYES WHITE DRAGON 096 MACHINE CONVERSION FACTORY 1ST EDITION",
+    "subject": "MACHINE CONVERSION FACTORY",
+    "cardNumber": "#096",
+    "setName": "YU-GI-OH! LOB-LEGEND OF BLUE EYES WHITE DRAGON",
+    "year": "2002",
+    "category": "TCG Cards",
+    "populationUrl": "https://www.psacard.com/pop/tcg-cards/2002/yu-gi-oh-lob-legend-blue-eyes-white-dragon/54244"
+   },
+   "otherMatches": [
+    {
+     "specId": "2700215",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 096 Machine Con.Factory",
+     "subject": "Machine Con.Factory",
+     "cardNumber": "096",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2548187",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 000 Tri-Horned Dragon 1st Edition-Asian-English",
+     "subject": "Tri-Horned Dragon 1st Edition-Asian-English",
+     "cardNumber": "000",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "464383",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 000 Tri-Horned Dragon 1st Edition",
+     "subject": "Tri-Horned Dragon 1st Edition",
+     "cardNumber": "000",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "464241",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 001 Blue-Eyes White Dragon 1st Edition",
+     "subject": "Blue-Eyes White Dragon 1st Edition",
+     "cardNumber": "001",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2548179",
+     "description": "2002 YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon 001 Blue-Eyes White Dragon 1st Edition-Asian-English",
+     "subject": "Blue-Eyes White Dragon 1st Edition-Asian-English",
+     "cardNumber": "001",
+     "setName": "YU-GI-Oh! Lob-Legend of Blue Eyes White Dragon",
+     "year": "2002",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    }
+   ],
+   "timeRangeMonths": 24,
+   "priceByGrade": [
+    {
+     "grade": "10",
+     "outliersLikely": false,
+     "sales": 2,
+     "averagePrice": 1062.5,
+     "minPrice": 600,
+     "maxPrice": 1525,
+     "latestPrice": 1525,
+     "totalValue": 2125
+    },
+    {
+     "grade": "9",
+     "outliersLikely": false,
+     "sales": 9,
+     "averagePrice": 45.83,
+     "minPrice": 14.4,
+     "maxPrice": 87,
+     "latestPrice": 16.5,
+     "totalValue": 412.5
+    },
+    {
+     "grade": "8",
+     "outliersLikely": false,
+     "sales": 3,
+     "averagePrice": 10.33,
+     "minPrice": 5.5,
+     "maxPrice": 20,
+     "latestPrice": 5.5,
+     "totalValue": 31
+    }
+   ],
+   "population": {
+    "total": 81,
+    "gemRate": 28.4,
+    "grades": [
+     {
+      "grade": "6",
+      "count": 2,
+      "withQualifier": 0
+     },
+     {
+      "grade": "8",
+      "count": 14,
+      "withQualifier": 0
+     },
+     {
+      "grade": "9",
+      "count": 42,
+      "withQualifier": 0
+     },
+     {
+      "grade": "10",
+      "count": 23,
+      "withQualifier": 0
+     }
+    ]
+   },
+   "totalItems": 2,
+   "items": [
+    {
+     "saleId": "ebay-940103629464",
+     "saleDate": "2026-11-30T01:09:00.000Z",
+     "salePrice": 1525,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "44394196",
+     "url": "https://www.ebay.com/itm/940103629464",
+     "imageUrl": "https://i.ebayimg.com/images/g/sEQAAeSwHPJq~icL/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-127978229451",
+     "saleDate": "2026-07-16T22:24:05.000Z",
+     "salePrice": 600,
+     "saleType": "FixedPrice",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "149552727",
+     "url": "https://www.ebay.com/itm/127978229451",
+     "imageUrl": "https://i.ebayimg.com/images/g/ZfMAAeSwhINqWP3j/s-l1600.webp",
+     "possibleMismatch": false
+    }
+   ],
+   "summary": {
+    "count": 2,
+    "currency": "USD",
+    "median": 1062.5,
+    "mean": 1062.5,
+    "min": 600,
+    "max": 1525,
+    "p25": 831.25,
+    "p75": 1293.75,
+    "avgShipping": null
+   },
+   "scrapedAt": "2026-12-27T06:22:50.694Z"
+  }
+ },
+ {
+  "keyword": "2003 Yu-Gi-Oh Game Boy Advance Secret Slifer the Sky Dragon 001",
+  "grade": "10",
+  "status": 200,
+  "body": {
+   "keyword": "2003 Yu-Gi-Oh Game Boy Advance Secret Slifer the Sky Dragon 001",
+   "marketplace": "psa",
+   "card": {
+    "specId": "577751",
+    "description": "2003 YU-GI-OH! PROMO 001 SLIFER THE SKY DRAGON ENGLISH GAME BOY ADVANCE-SECRET RARE",
+    "subject": "SLIFER THE SKY DRAGON",
+    "cardNumber": "#001",
+    "setName": "YU-GI-OH! PROMO",
+    "year": "2003",
+    "category": "TCG Cards",
+    "populationUrl": "https://www.psacard.com/pop/tcg-cards/2003/yu-gi-oh-promo/54254"
+   },
+   "otherMatches": [
+    {
+     "specId": "577750",
+     "description": "2003 YU-GI-Oh! Promo 001 Slifer the Sky Dragon English Game Boy Advance",
+     "subject": "Slifer the Sky Dragon English Game Boy Advance",
+     "cardNumber": "001",
+     "setName": "YU-GI-Oh! Promo",
+     "year": "2003",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "577755",
+     "description": "2003 YU-GI-Oh! Promo 003 the Winged Dragon of RA English Game Boy Advance-Secret Rare",
+     "subject": "The Winged Dragon of RA English Game Boy Advance-Secret Rare",
+     "cardNumber": "003",
+     "setName": "YU-GI-Oh! Promo",
+     "year": "2003",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "577753",
+     "description": "2003 YU-GI-Oh! Promo 002 Obelisk the Tormentor English Game Boy Advance-Secret Rare",
+     "subject": "Obelisk the Tormentor English Game Boy Advance-Secret Rare",
+     "cardNumber": "002",
+     "setName": "YU-GI-Oh! Promo",
+     "year": "2003",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "577754",
+     "description": "2003 YU-GI-Oh! Promo 003 the Winged Dragon of RA English Game Boy Advance",
+     "subject": "The Winged Dragon of RA English Game Boy Advance",
+     "cardNumber": "003",
+     "setName": "YU-GI-Oh! Promo",
+     "year": "2003",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "3236925",
+     "description": "2020 YU-GI-Oh! the Dark Side of Dimensions Movie Pack Secret Edition ENSV6 Slifer the Sky Dragon",
+     "subject": "Slifer the Sky Dragon",
+     "cardNumber": "ENSV6",
+     "setName": "YU-GI-Oh! the Dark Side of Dimensions Movie Pack Secret Edition",
+     "year": "2020",
+     "category": "Tcg Cards",
+     "populationUrl": null
+    }
+   ],
+   "timeRangeMonths": 24,
+   "priceByGrade": [
+    {
+     "grade": "10",
+     "outliersLikely": false,
+     "sales": 127,
+     "averagePrice": 1372.89,
+     "minPrice": 350,
+     "maxPrice": 4381.47,
+     "latestPrice": 1675,
+     "totalValue": 174356.93
+    },
+    {
+     "grade": "9",
+     "outliersLikely": false,
+     "sales": 73,
+     "averagePrice": 373.6,
+     "minPrice": 137.52,
+     "maxPrice": 1038.98,
+     "latestPrice": 619.51,
+     "totalValue": 27273.02
+    },
+    {
+     "grade": "8",
+     "outliersLikely": false,
+     "sales": 40,
+     "averagePrice": 196.19,
+     "minPrice": 75,
+     "maxPrice": 367,
+     "latestPrice": 287,
+     "totalValue": 7847.76
+    },
+    {
+     "grade": "7",
+     "outliersLikely": false,
+     "sales": 9,
+     "averagePrice": 149.02,
+     "minPrice": 80,
+     "maxPrice": 250,
+     "latestPrice": 107.5,
+     "totalValue": 1341.15
+    },
+    {
+     "grade": "6",
+     "outliersLikely": false,
+     "sales": 12,
+     "averagePrice": 108.57,
+     "minPrice": 66,
+     "maxPrice": 159.81,
+     "latestPrice": 152.5,
+     "totalValue": 1302.8
+    },
+    {
+     "grade": "5",
+     "outliersLikely": false,
+     "sales": 6,
+     "averagePrice": 72.48,
+     "minPrice": 45,
+     "maxPrice": 120,
+     "latestPrice": 53.71,
+     "totalValue": 434.91
+    },
+    {
+     "grade": "4",
+     "outliersLikely": false,
+     "sales": 1,
+     "averagePrice": 91,
+     "minPrice": 91,
+     "maxPrice": 91,
+     "latestPrice": 91,
+     "totalValue": 91
+    },
+    {
+     "grade": "3",
+     "outliersLikely": false,
+     "sales": 1,
+     "averagePrice": 70,
+     "minPrice": 70,
+     "maxPrice": 70,
+     "latestPrice": 70,
+     "totalValue": 70
+    },
+    {
+     "grade": "2",
+     "outliersLikely": false,
+     "sales": 2,
+     "averagePrice": 78,
+     "minPrice": 76,
+     "maxPrice": 80,
+     "latestPrice": 76,
+     "totalValue": 156
+    },
+    {
+     "grade": "1",
+     "outliersLikely": false,
+     "sales": 1,
+     "averagePrice": 100,
+     "minPrice": 100,
+     "maxPrice": 100,
+     "latestPrice": 100,
+     "totalValue": 100
+    }
+   ],
+   "population": {
+    "total": 1553,
+    "gemRate": 41.27,
+    "grades": [
+     {
+      "grade": "Authentic",
+      "count": 2,
+      "withQualifier": 0
+     },
+     {
+      "grade": "1",
+      "count": 7,
+      "withQualifier": 0
+     },
+     {
+      "grade": "2",
+      "count": 9,
+      "withQualifier": 0
+     },
+     {
+      "grade": "3",
+      "count": 16,
+      "withQualifier": 0
+     },
+     {
+      "grade": "4",
+      "count": 31,
+      "withQualifier": 0
+     },
+     {
+      "grade": "5",
+      "count": 53,
+      "withQualifier": 0
+     },
+     {
+      "grade": "6",
+      "count": 81,
+      "withQualifier": 1
+     },
+     {
+      "grade": "7",
+      "count": 82,
+      "withQualifier": 0
+     },
+     {
+      "grade": "8",
+      "count": 172,
+      "withQualifier": 0
+     },
+     {
+      "grade": "8.5",
+      "count": 2,
+      "withQualifier": 0
+     },
+     {
+      "grade": "9",
+      "count": 457,
+      "withQualifier": 0
+     },
+     {
+      "grade": "10",
+      "count": 641,
+      "withQualifier": 0
+     }
+    ]
+   },
+   "totalItems": 10,
+   "items": [
+    {
+     "saleId": "ebay-307319226625",
+     "saleDate": "2026-12-15T03:30:02.000Z",
+     "salePrice": 1675,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "40732452",
+     "url": "https://www.ebay.com/itm/307319226625",
+     "imageUrl": "https://i.ebayimg.com/thumbs/images/g/GTsAAeSwgP5rE3hx/s-l1600.jpg",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "fanatics-weekly-6743501",
+     "saleDate": "2026-12-07T04:22:00.000Z",
+     "salePrice": 1710,
+     "saleType": "Auction",
+     "marketplace": "Fanatics Collect",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "45719739",
+     "url": "https://www.fanaticscollect.com/weekly/4acecbe2-cb88-11f1-8960-0a58a9feac02",
+     "imageUrl": "https://firebasestorage.googleapis.com/v0/b/cardladder-71d53.appspot.com/o/sales%2Ffanatics-weekly-6743501?alt=media",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-920203818491",
+     "saleDate": "2026-12-05T06:04:08.000Z",
+     "salePrice": 2799,
+     "saleType": "FixedPrice",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "65578697",
+     "url": "https://www.ebay.com/itm/920203818491",
+     "imageUrl": "https://i.ebayimg.com/images/g/kE0AAeSwKYprENvs/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-377673630720",
+     "saleDate": "2026-11-30T02:42:09.000Z",
+     "salePrice": 1975,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "67861233",
+     "url": "https://www.ebay.com/itm/377673630720",
+     "imageUrl": "https://i.ebayimg.com/images/g/URQAAeSwLfxrBc4y/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-287744671902",
+     "saleDate": "2026-11-30T00:36:00.000Z",
+     "salePrice": 2025,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "27821810",
+     "url": "https://www.ebay.com/itm/287744671902",
+     "imageUrl": "https://i.ebayimg.com/images/g/UwYAAeSwdlNrAL9C/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-307284074393",
+     "saleDate": "2026-11-24T02:56:00.000Z",
+     "salePrice": 2310,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "27931925",
+     "url": "https://www.ebay.com/itm/307284074393",
+     "imageUrl": "https://i.ebayimg.com/images/g/3S4AAeSw9mFq-e5d/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "fanatics-weekly-6808203",
+     "saleDate": "2026-11-23T04:45:00.000Z",
+     "salePrice": 2520,
+     "saleType": "Auction",
+     "marketplace": "Fanatics Collect",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "162999702",
+     "url": "https://www.fanaticscollect.com/weekly/1bff6b0e-d47b-11f1-a640-0a58a9feac02",
+     "imageUrl": "https://firebasestorage.googleapis.com/v0/b/cardladder-71d53.appspot.com/o/sales%2Ffanatics-weekly-6808203?alt=media",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-257830791986",
+     "saleDate": "2026-11-20T19:33:31.000Z",
+     "salePrice": 3209.26,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "63738099",
+     "url": "https://www.ebay.com/itm/257830791986",
+     "imageUrl": "https://i.ebayimg.com/images/g/LdIAAeSw6pVq6Ph2/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-287711737961",
+     "saleDate": "2026-11-16T00:01:00.000Z",
+     "salePrice": 1524,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "26855788",
+     "url": "https://www.ebay.com/itm/287711737961",
+     "imageUrl": "https://i.ebayimg.com/images/g/dLoAAeSwdbRqyWGp/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-287711737925",
+     "saleDate": "2026-11-15T23:42:00.000Z",
+     "salePrice": 1800,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "10",
+     "certNumber": "65578697",
+     "url": "https://www.ebay.com/itm/287711737925",
+     "imageUrl": "https://i.ebayimg.com/images/g/YNwAAeSw-X1q23Nh/s-l1600.webp",
+     "possibleMismatch": false
+    }
+   ],
+   "summary": {
+    "count": 10,
+    "currency": "USD",
+    "median": 2000,
+    "mean": 2154.73,
+    "min": 1524,
+    "max": 3209.26,
+    "p25": 1732.5,
+    "p75": 2467.5,
+    "avgShipping": null
+   },
+   "scrapedAt": "2026-12-27T06:23:09.289Z"
+  }
+ },
+ {
+  "keyword": "1968 Topps Johnny Bench 247",
+  "grade": "2",
+  "status": 200,
+  "body": {
+   "keyword": "1968 Topps Johnny Bench 247",
+   "marketplace": "psa",
+   "card": {
+    "specId": "187685",
+    "description": "1968 TOPPS 247 REDS ROOKIES JOHNNY BENCH/RON TOMPKINS",
+    "subject": "REDS ROOKIES",
+    "cardNumber": "#247",
+    "setName": "TOPPS",
+    "year": "1968",
+    "category": "BASEBALL CARDS",
+    "populationUrl": "https://www.psacard.com/pop/baseball-cards/1968/topps/49709"
+   },
+   "otherMatches": [
+    {
+     "specId": "2369016",
+     "description": "2015 Topps Cardboard Icons 5x7 247 Johnny Bench/Ron Tompkins 1968 Topps-Red",
+     "subject": "Johnny Bench/Ron Tompkins 1968 Topps-Red",
+     "cardNumber": "247",
+     "setName": "Topps Cardboard Icons 5x7",
+     "year": "2015",
+     "category": "Baseball Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "2453860",
+     "description": "2017 Topps Heritage 1968 U.S. Postage Stamp Relics JB Johnny Bench",
+     "subject": "Johnny Bench",
+     "cardNumber": "0JB",
+     "setName": "Topps Heritage 1968 U.S. Postage Stamp Relics",
+     "year": "2017",
+     "category": "Baseball Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "1838391",
+     "description": "1968 Topps Baseball Cello Pack Cello Pack 3rd Series/Johnny Bench-Top",
+     "subject": "Cello Pack 3rd Series/Johnny Bench-Top",
+     "cardNumber": "000",
+     "setName": "Topps Baseball Cello Pack",
+     "year": "1968",
+     "category": "Packs",
+     "populationUrl": null
+    },
+    {
+     "specId": "509719",
+     "description": "1968 Venezuela Topps 247 Reds Rookies J.Bench/R.Tompkins",
+     "subject": "Reds Rookies J.Bench/R.Tompkins",
+     "cardNumber": "247",
+     "setName": "Venezuela Topps",
+     "year": "1968",
+     "category": "Baseball Cards",
+     "populationUrl": null
+    },
+    {
+     "specId": "250377",
+     "description": "2001 Topps Archives Reprint 279 Johnny Bench 1968 Reprint",
+     "subject": "Johnny Bench 1968 Reprint",
+     "cardNumber": "279",
+     "setName": "Topps Archives Reprint",
+     "year": "2001",
+     "category": "Baseball Cards",
+     "populationUrl": null
+    }
+   ],
+   "timeRangeMonths": 24,
+   "priceByGrade": [
+    {
+     "grade": "10",
+     "outliersLikely": false,
+     "sales": 3,
+     "averagePrice": 81341.67,
+     "minPrice": 72000,
+     "maxPrice": 97600,
+     "latestPrice": 74425,
+     "totalValue": 244025
+    },
+    {
+     "grade": "9",
+     "outliersLikely": true,
+     "sales": 38,
+     "averagePrice": 4677.82,
+     "minPrice": 350,
+     "maxPrice": 13350,
+     "latestPrice": 761.51,
+     "totalValue": 177757.27
+    },
+    {
+     "grade": "8.5",
+     "outliersLikely": false,
+     "sales": 6,
+     "averagePrice": 2756.17,
+     "minPrice": 2061.68,
+     "maxPrice": 3819,
+     "latestPrice": 3819,
+     "totalValue": 16537.04
+    },
+    {
+     "grade": "8",
+     "outliersLikely": false,
+     "sales": 104,
+     "averagePrice": 1871.65,
+     "minPrice": 384.56,
+     "maxPrice": 6411,
+     "latestPrice": 2220,
+     "totalValue": 194651.74
+    },
+    {
+     "grade": "7.5",
+     "outliersLikely": false,
+     "sales": 9,
+     "averagePrice": 996.56,
+     "minPrice": 865,
+     "maxPrice": 1125,
+     "latestPrice": 1125,
+     "totalValue": 8969
+    },
+    {
+     "grade": "7",
+     "outliersLikely": false,
+     "sales": 135,
+     "averagePrice": 771.18,
+     "minPrice": 199,
+     "maxPrice": 1850,
+     "latestPrice": 600,
+     "totalValue": 104108.78
+    },
+    {
+     "grade": "6.5",
+     "outliersLikely": false,
+     "sales": 15,
+     "averagePrice": 569.56,
+     "minPrice": 416,
+     "maxPrice": 1000,
+     "latestPrice": 645,
+     "totalValue": 8543.39
+    },
+    {
+     "grade": "6",
+     "outliersLikely": false,
+     "sales": 199,
+     "averagePrice": 430.96,
+     "minPrice": 215,
+     "maxPrice": 1250,
+     "latestPrice": 369,
+     "totalValue": 85760.15
+    },
+    {
+     "grade": "5.5",
+     "outliersLikely": false,
+     "sales": 5,
+     "averagePrice": 340.4,
+     "minPrice": 325,
+     "maxPrice": 356,
+     "latestPrice": 336,
+     "totalValue": 1702
+    },
+    {
+     "grade": "5",
+     "outliersLikely": false,
+     "sales": 250,
+     "averagePrice": 288.98,
+     "minPrice": 96.89,
+     "maxPrice": 860,
+     "latestPrice": 300,
+     "totalValue": 72246.24
+    },
+    {
+     "grade": "4.5",
+     "outliersLikely": false,
+     "sales": 17,
+     "averagePrice": 239.48,
+     "minPrice": 203.27,
+     "maxPrice": 325,
+     "latestPrice": 238,
+     "totalValue": 4071.14
+    },
+    {
+     "grade": "4",
+     "outliersLikely": false,
+     "sales": 337,
+     "averagePrice": 214.49,
+     "minPrice": 90,
+     "maxPrice": 800,
+     "latestPrice": 299,
+     "totalValue": 72282.65
+    },
+    {
+     "grade": "3.5",
+     "outliersLikely": false,
+     "sales": 23,
+     "averagePrice": 179.29,
+     "minPrice": 129,
+     "maxPrice": 239.99,
+     "latestPrice": 205,
+     "totalValue": 4123.67
+    },
+    {
+     "grade": "3",
+     "outliersLikely": false,
+     "sales": 251,
+     "averagePrice": 170.28,
+     "minPrice": 85,
+     "maxPrice": 1137.75,
+     "latestPrice": 207,
+     "totalValue": 42741.39
+    },
+    {
+     "grade": "2.5",
+     "outliersLikely": false,
+     "sales": 30,
+     "averagePrice": 146.85,
+     "minPrice": 95,
+     "maxPrice": 439,
+     "latestPrice": 325,
+     "totalValue": 4405.62
+    },
+    {
+     "grade": "2",
+     "outliersLikely": false,
+     "sales": 141,
+     "averagePrice": 133.21,
+     "minPrice": 45,
+     "maxPrice": 610,
+     "latestPrice": 169.99,
+     "totalValue": 18783.13
+    },
+    {
+     "grade": "1.5",
+     "outliersLikely": false,
+     "sales": 49,
+     "averagePrice": 105.81,
+     "minPrice": 60,
+     "maxPrice": 360,
+     "latestPrice": 124.99,
+     "totalValue": 5184.53
+    },
+    {
+     "grade": "1",
+     "outliersLikely": false,
+     "sales": 41,
+     "averagePrice": 113.46,
+     "minPrice": 61.66,
+     "maxPrice": 600,
+     "latestPrice": 107.95,
+     "totalValue": 4651.86
+    }
+   ],
+   "population": {
+    "total": 16420,
+    "gemRate": 0.1,
+    "grades": [
+     {
+      "grade": "Authentic",
+      "count": 446,
+      "withQualifier": 0
+     },
+     {
+      "grade": "1",
+      "count": 334,
+      "withQualifier": 33
+     },
+     {
+      "grade": "1.5",
+      "count": 267,
+      "withQualifier": 10
+     },
+     {
+      "grade": "2",
+      "count": 1010,
+      "withQualifier": 55
+     },
+     {
+      "grade": "2.5",
+      "count": 161,
+      "withQualifier": 0
+     },
+     {
+      "grade": "3",
+      "count": 1784,
+      "withQualifier": 59
+     },
+     {
+      "grade": "3.5",
+      "count": 206,
+      "withQualifier": 0
+     },
+     {
+      "grade": "4",
+      "count": 2899,
+      "withQualifier": 114
+     },
+     {
+      "grade": "4.5",
+      "count": 186,
+      "withQualifier": 0
+     },
+     {
+      "grade": "5",
+      "count": 2451,
+      "withQualifier": 108
+     },
+     {
+      "grade": "5.5",
+      "count": 117,
+      "withQualifier": 0
+     },
+     {
+      "grade": "6",
+      "count": 2696,
+      "withQualifier": 148
+     },
+     {
+      "grade": "6.5",
+      "count": 132,
+      "withQualifier": 0
+     },
+     {
+      "grade": "7",
+      "count": 1814,
+      "withQualifier": 164
+     },
+     {
+      "grade": "7.5",
+      "count": 59,
+      "withQualifier": 0
+     },
+     {
+      "grade": "8",
+      "count": 1476,
+      "withQualifier": 321
+     },
+     {
+      "grade": "8.5",
+      "count": 61,
+      "withQualifier": 0
+     },
+     {
+      "grade": "9",
+      "count": 304,
+      "withQualifier": 85
+     },
+     {
+      "grade": "10",
+      "count": 17,
+      "withQualifier": 0
+     }
+    ]
+   },
+   "totalItems": 10,
+   "items": [
+    {
+     "saleId": "ebay-168845619468",
+     "saleDate": "2026-12-13T19:19:27.000Z",
+     "salePrice": 169.99,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "82050063",
+     "url": "https://www.ebay.com/itm/168845619468",
+     "imageUrl": "https://i.ebayimg.com/images/g/y2EAAeSwDDxq7xPX/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-168869623717",
+     "saleDate": "2026-12-13T09:12:11.000Z",
+     "salePrice": 160.11,
+     "saleType": "FixedPrice",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "100830841",
+     "url": "https://www.ebay.com/itm/168869623717",
+     "imageUrl": "https://i.ebayimg.com/images/g/bgQAAeSwBDJq~M-u/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-860221081649",
+     "saleDate": "2026-12-12T00:04:13.000Z",
+     "salePrice": 125,
+     "saleType": "FixedPrice",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "138920564",
+     "url": "https://www.ebay.com/itm/860221081649",
+     "imageUrl": "https://i.ebayimg.com/images/g/wvAAAeSwF3Bq8wsm/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-147717453222",
+     "saleDate": "2026-12-09T12:28:51.000Z",
+     "salePrice": 135.55,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "94221249",
+     "url": "https://www.ebay.com/itm/147717453222",
+     "imageUrl": "https://i.ebayimg.com/images/g/rnkAAeSwzHZrFglb/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-920215906958",
+     "saleDate": "2026-12-04T16:23:41.000Z",
+     "salePrice": 135,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "11079271",
+     "url": "https://www.ebay.com/itm/920215906958",
+     "imageUrl": "https://i.ebayimg.com/images/g/VXAAAeSwDVxrEhYW/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-267668644058",
+     "saleDate": "2026-12-04T00:13:22.000Z",
+     "salePrice": 135,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "107345958",
+     "url": "https://www.ebay.com/itm/267668644058",
+     "imageUrl": "https://i.ebayimg.com/images/g/11QAAeSwI3ZqBKAW/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "heritage-152648-79011",
+     "saleDate": "2026-11-30T00:03:01.190Z",
+     "salePrice": 134,
+     "saleType": "Auction",
+     "marketplace": "Heritage Auctions",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "25839676",
+     "url": "https://sports.ha.com/itm/baseball-cards/singles-1960-1969-/1968-topps-reds-rookies-johnny-bench-ron-tompkins-247-psa-good-2/p/152648-79011.s?type=DA-DMC-CardLadder-Sports-152648-11152026",
+     "imageUrl": "https://firebasestorage.googleapis.com/v0/b/cardladder-71d53.appspot.com/o/sales%2Fheritage-152648-79011?alt=media",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-287737393836",
+     "saleDate": "2026-11-27T19:31:20.000Z",
+     "salePrice": 145,
+     "saleType": "BestOffer",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "170993006",
+     "url": "https://www.ebay.com/itm/287737393836",
+     "imageUrl": "https://i.ebayimg.com/images/g/8ygAAeSwMrpq~Mzq/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-307280048429",
+     "saleDate": "2026-11-22T02:57:00.000Z",
+     "salePrice": 142.5,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "166160399",
+     "url": "https://www.ebay.com/itm/307280048429",
+     "imageUrl": "https://i.ebayimg.com/images/g/cosAAeSwfvBq9pc-/s-l1600.webp",
+     "possibleMismatch": false
+    },
+    {
+     "saleId": "ebay-307254306019",
+     "saleDate": "2026-11-04T21:52:06.000Z",
+     "salePrice": 127.51,
+     "saleType": "Auction",
+     "marketplace": "eBay",
+     "gradingCompany": "PSA",
+     "grade": "2",
+     "certNumber": "102289373",
+     "url": "https://www.ebay.com/itm/307254306019",
+     "imageUrl": "https://i.ebayimg.com/images/g/v3IAAeSw6N9q4mBL/s-l1600.webp",
+     "possibleMismatch": false
+    }
+   ],
+   "summary": {
+    "count": 10,
+    "currency": "USD",
+    "median": 135.28,
+    "mean": 140.97,
+    "min": 125,
+    "max": 169.99,
+    "p25": 134.25,
+    "p75": 144.38,
+    "avgShipping": null
+   },
+   "scrapedAt": "2026-12-27T06:23:33.089Z"
+  }
+ }
+]
