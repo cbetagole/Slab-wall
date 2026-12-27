@@ -279,11 +279,12 @@ function missing(i) {
   on('ow', () => { edit(null, { card: { name: it.name, no: it.no || '', set: it.set || S.code || S.name, ...(S === LOBSET ? {} : { ed: 'Other' }) } }); backTo(() => missing(i)) }); on('dr', () => { const old = JSON.parse(JSON.stringify(S)); Store.put('sets', { ...S, items: S.items.filter(x => x !== it) }); close(); render(); undo('Taken out.', () => Store.put('sets', old)) });
 }
 function detail(id) {
+  applySales();
   const c = get(id); if (!c) return; const v = worth(c), g = profit(c), last = c.vals?.at(-1), r = info(c).rl, nav = steps(id), here = prefs.v === 'wall' && idsOf(wall()).includes(id) ? wall() : null;
   sheet(`<div class="row"><h2>${esc(c.name)}</h2><button class="x" data-x aria-label="Close">×</button></div><div class="stage" id="st"><div class="rise"><div class="spin" id="sp">${many(5, i => `<i class="pl" style="--z:${i * 2.5 - 5}px"></i>`)}<i class="wl"></i><i class="wl r"></i><i class="wl t"></i><i class="wl b"></i><div class="face">${slab(c)}</div><div class="face bk"><div class="slab" ${c.label == null ? '' : `data-l="${esc(c.label)}"`}><div class="in">${money() ? `<div><small>Paid</small><b>${usd(cost(c))}</b></div><div><small>${c.sold ? 'Sold for' : 'Worth'}</small><b>${usd(c.sold ? c.sold.price : v)}</b></div><div><small>${c.sold ? 'Profit' : 'Up or down'}</small><b>${move(g)}</b></div>` : [['Grade', c.co === 'Raw' ? 'Ungraded' : c.co + ' ' + c.grade], ['Edition', c.ed === 'Other' ? '' : c.ed], ['Cert', c.cert], ['Rarity', r]].filter(x => x[1]).slice(0, 3).map(([k, t]) => `<div><small>${k}</small><b>${esc(t)}</b></div>`).join('')}<div><small>${esc(c.date ? 'Since ' + day(c.date) : '')}</small></div></div></div></div></div></div></div>${nav.html}<div class="wt top cd">${tool('shc', 'Share', IK.share)}${tool('mo', 'Edit', IK.edit)}${here ? tool('off', 'Remove', IK.off) : ''}</div>
   <p><b>${esc([ref(c.set, c.no), r, c.ed === 'Other' ? '' : c.ed].filter(Boolean).join(', '))}</b><br>${esc(c.co === 'Raw' ? 'Ungraded' : c.co + ' ' + c.grade)}${c.cert ? `, cert ${c.co === 'PSA' ? `<a href="https://www.psacard.com/cert/${encodeURIComponent(c.cert)}">${esc(c.cert)}</a>` : esc(c.cert)}` : ''}</p>${c.note && (money() || !/\$\s?\d/.test(c.note)) ? `<p>${esc(c.note)}</p>` : ''}
   ${money() && (cost(c) || last || c.sold) ? `<div class="paid">${cost(c) ? `<div><small>Paid</small><b>${usd(cost(c))}</b></div>` : ''}${last || c.sold ? `<div><small>${c.sold ? 'Sold for' : 'Worth'}</small><b>${usd(c.sold ? c.sold.price : v)}</b></div>` : ''}${cost(c) && (last || c.sold) ? `<div><small>${c.sold ? 'Profit' : 'Up or down'}</small><b>${move(g)}</b></div>` : ''}</div>` : ''}
-  ${c.sold ? `<p class="mute">Sold ${day(c.sold.date)}.</p>` : ''}${money() ? `<a class="btn dk" href="${soldUrl(c)}" style="margin-bottom:18px">eBay sold prices</a>` : ''}${c.sold ? '' : '<div id="sls"></div>'}${popPanel(c)}`);
+  ${c.sold ? `<p class="mute">Sold ${day(c.sold.date)}.</p>` : ''}${money() ? `<a class="btn dk" href="${soldUrl(c)}" style="margin-bottom:18px">eBay sold prices</a>` : ''}${popPanel(c)}${c.sold ? '' : '<div id="sls"></div>'}`);
   nav.bind(); salesPanel(c, money());
   on('off', () => { const old = Dx().walls[here.id] || here; saveWall(withIds(here, idsOf(here).filter(x => x !== id))); close(); render(); undo(`Taken off ${here.name}.`, () => saveWall(old)) });
   on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
@@ -292,14 +293,24 @@ function detail(id) {
 // ---------- past eBay sales of the open card ----------
 // The repository looks these up with CompSniper about once a month and saves them in sales/sales.json.
 const twoYears = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return iso(d) };
+// What the sales say a card is worth: the middle price of its last five sales within a year. One sale isn't enough to go on.
+const salesValue = S => { const y = new Date(S?.at || 0); y.setFullYear(y.getFullYear() - 1); const L = (S?.rows || []).filter(x => x[0] >= iso(y) && +x[1] > 0).slice(0, 5).map(x => +x[1]).sort((a, b) => a - b), n = L.length; return n < 2 ? null : { n, v: Math.round((n % 2 ? L[(n - 1) / 2] : (L[n / 2 - 1] + L[n / 2]) / 2) * 100) / 100 } };
+// each new lookup updates the card's value, unless you typed one in since
+const EBAY = 'from eBay sales';
+function applySales() {
+  if (Store.demo || !window.SALES) return;
+  for (const c of held()) {
+    const S = window.SALES[saleKey(c)], g = S && salesValue(S), last = c.vals?.at(-1); if (!g || last?.s === EBAY && c.sv === S.at || last && !last.s && last.d >= S.at) continue;
+    const x = { ...c, guides: { ...c.guides }, sv: S.at }; for (const k of Object.keys(GUIDES)) { const o = guideOf(c, k); if (o) x.guides[k] = o } Store.put('cards', withVal(x, g.v, last && last.d > S.at ? last.d : S.at, EBAY));
+  }
+}
 function salesPanel(c, open) {
-  const box = $('sls'), S = !Store.demo && window.SALES?.[saleKey(c)]; if (!box || !S) return; let all = false;
+  const box = $('sls'), S = !Store.demo && window.SALES?.[saleKey(c)]; if (!box || !S) return; const g = salesValue(S);
   const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[0] >= twoYears() && +x[1] > 0);
   const row = x => { const t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${+x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(+x[1])}</strong>`; return `<li>${/^\d+$/.test(x[3]) ? `<a href="https://www.ebay.com/itm/${x[3]}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
   const draw = () => {
     if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>eBay sales</span><b>Show</b></button>'; return on('slo', () => { open = true; draw() }) }
-    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at))}</small>` : ''}</div>${L.length ? `<ul>${L.slice(0, all ? 400 : 8).map(row).join('')}</ul>` : '<p class="mute">No matching sales in the last 2 years.</p>'}${L.length > 8 && !all ? `<button class="btn dk" id="sla">Show all ${L.length}</button>` : ''}</div>`;
-    on('sla', () => { all = true; draw() });
+    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${L.length ? `<ul>${L.map(row).join('')}</ul>` : '<p class="mute">No matching sales in the last 2 years.</p>'}</div>`;
   }; draw();
 }
 try { localStorage.removeItem('slabwall.sniper') } catch {} // the key box is gone, so is any key it kept
@@ -349,5 +360,3 @@ function value(id) {
   // what's typed into the guide boxes, kept beside the card
   const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };
   const save = (v, s) => { const vals = (c.vals || []).filter(x => x.d !== iso()); vals.push({ d: iso(), v, s: s || '' }); Store.put('cards', { ...typed(), vals }); render(); detail(id); toast('Value updated.') };
-  sheet(head('What’s it worth?') + `<p class="mute">${esc(c.name)}, ${esc(c.co)} ${esc(c.grade)}, ${esc(c.ed || '')}</p><label>Value today<input id="v" inputmode="decimal" placeholder="$" value="${c.vals?.length ? worth(c) : ''}"></label><h3 class="sub">Price guides</h3><div class="gd">${Object.entries(GUIDES).map(([k, n]) => { const g = guideOf(c, k); return `<a href="${where[k]}" target="_blank" rel="noopener">${n}</a><input id="g-${k}" inputmode="decimal" placeholder="$" aria-label="${n} price" value="${g ? g.v : ''}"><button class="btn dk sm" data-use="${k}">Use</button><small>${g ? 'As of ' + day(g.d) : 'No price yet'}</small>` }).join('')}</div><button class="btn" id="ok" style="margin-top:16px">Save</button><a class="btn ln" style="margin-top:10px" href="${soldUrl(c)}">See eBay sold prices</a>${cap.search ? '<button class="btn dk" id="ask" style="margin-top:10px">Ask Claude to find recent sales</button><div id="res"></div>' : ''}`, 'v');
-  dlg.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const v = $('g-' + b.dataset.use).value; if (num(v) == null) return toast('Type that guide’s price first.'); $('v').value = v; $('v').dataset.k = b.dataset.use; toast(GUIDES[b.dataset.use] + '’s price is filled in. Tap Save.') }); $('v').oninput = () => delete $('v').dataset.k;

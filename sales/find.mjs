@@ -1,5 +1,5 @@
 // Looks up the last two years of eBay sales for each card in cards.json and saves them in sales.json.
-// The key comes from the repository secret COMPSNIPER_KEY and is never printed or saved.
+// Cards.json lists the dearest cards first, so they are looked up first. The key comes from the repository secret COMPSNIPER_KEY and is never printed or saved.
 import fs from 'node:fs';
 const here = f => new URL(f, import.meta.url), API = process.env.API || 'https://api.compsniper.com/v1/research/sold', KEY = (process.env.COMPSNIPER_KEY || '').trim();
 const MOST = 95, OLD = 27 * 864e5, WAIT = +(process.env.WAIT ?? 2500); // the free plan has 100 searches a month
