@@ -1,0 +1,25 @@
+name: Count sales
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [counts/cards.json, counts/find.mjs]
+  schedule:
+    - cron: '41 10 * * *' # daily, so it picks up when the month's searches come back; only cards not counted in the last 12 weeks
+concurrency: counts
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node counts/find.mjs
+        env:
+          COMPSNIPER_KEY: ${{ secrets.COMPSNIPER_KEY }}
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add counts/counts.json counts/sales.json
+          git diff --cached --quiet || (git commit -m "Update sales counts" && git pull --rebase && git push)
