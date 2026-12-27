@@ -8,7 +8,7 @@ const cards = read('cards.json'), all = read('counts.json'), rows = read('sales.
 const ago = m => { const d = new Date(now); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10) };
 let used = 0, left = null; class Stop extends Error {}
 async function ask(c, months) {
-  if (used >= MOST) throw new Stop('That’s enough searches for one run.'); await new Promise(k => setTimeout(k, WAIT));
+  if (used >= MOST || left != null && +left <= 6) throw new Stop('The last few searches are kept for the pop report.'); await new Promise(k => setTimeout(k, WAIT));
   const r = await fetch(`${API}?${new URLSearchParams({ specId: c.spec, grade: c.grade, timeRange: months, count: 50 })}`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(90000) }), b = await r.json().catch(() => null);
   if (r.status === 402 || r.status === 429) throw new Stop(`No searches left for now. More on ${b?.reset_at || b?.error?.reset_at || b?.details?.reset_at || 'an unknown date'}.`);
   if (r.status === 401 || r.status === 403) { process.exitCode = 1; throw new Stop('CompSniper didn’t accept the key. Check the COMPSNIPER_KEY secret.') }
