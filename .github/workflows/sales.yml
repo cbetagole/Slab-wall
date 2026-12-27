@@ -1,0 +1,25 @@
+name: Find sales
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [sales/cards.json, sales/find.mjs]
+  schedule:
+    - cron: '23 9 * * 1' # Mondays; only cards last checked four weeks ago or more are looked up again
+concurrency: sales
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node sales/find.mjs
+        env:
+          COMPSNIPER_KEY: ${{ secrets.COMPSNIPER_KEY }}
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sales/sales.json
+          git diff --cached --quiet || (git commit -m "Update eBay sales" && git pull --rebase && git push)

@@ -289,51 +289,20 @@ function detail(id) {
   on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
   dressTone($('st')); tilt(); live(c);
 }
-// ---------- past sales of the open card, from the CompSniper connector ----------
-// Lists are saved, so a card is only looked up again after a month or when you ask: every lookup uses one of your CompSniper searches.
-const sniperKey = () => { try { return localStorage.getItem('slabwall.sniper') || '' } catch { return '' } };
-const setSniperKey = k => { if (!/^cs_\S{8,}$/.test(k)) { toast('A CompSniper key starts with cs_'); return false } try { localStorage.setItem('slabwall.sniper', k); return true } catch { toast('This browser won’t save the key.'); return false } };
-function sniperSetup() {
-  const on1 = !!sniperKey(); sheet(head('CompSniper') + `<p class="mute">Shows two years of eBay sales on each card. Your key stays on this device.</p><label>${on1 ? 'New key' : 'Key'}<input id="ck" type="password" autocomplete="off" autocapitalize="off" placeholder="cs_"></label><button class="btn" id="ok" style="margin-top:14px">Save and try it</button><a class="btn dk" href="https://compsniper.com/" target="_blank" rel="noopener" style="margin-top:10px">Get a free key</a>${on1 ? '<button class="lnk del" id="rm">Remove key</button>' : ''}`);
-  on('ok', () => { if (!setSniperKey($('ck').value.trim())) return; const c = held().filter(c => c.co !== 'Raw' && !Dx().sales?.[saleKey(c)]).sort((a, b) => worth(b) - worth(a))[0] || held()[0]; close(); render(); if (c) { detail(c.id); $('sls')?.scrollIntoView({ block: 'center' }) } });
-  on('rm', () => { localStorage.removeItem('slabwall.sniper'); close(); render(); toast('Key removed.') });
-}
-cap.mcp = { async callTool(_, tool, input) {
-  const key = sniperKey(); if (!key) throw { code: 'server_not_connected' }; const url = 'https://api.compsniper.com/v1/' + (tool === 'get_sold_history' ? 'research/sold' : 'scrape') + '?' + new URLSearchParams(input); let r;
-  try { r = await fetch(url, { headers: { Authorization: 'Bearer ' + key } }) } catch { throw { code: navigator.onLine === false ? 'offline' : 'blocked_page' } }
-  const p = await r.json().catch(() => null); if (r.ok && p) return { payload: p }; if (r.status === 401) { localStorage.removeItem('slabwall.sniper'); throw { code: 'bad_key' } } throw { code: r.status === 429 && !/quota|monthly/i.test(JSON.stringify(p)) ? 'rate_limited' : 'tool_error', message: JSON.stringify(p || '') };
-} };
-const SNIPER = 'CompSniper', salesBusy = new Map(), twoYears = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return iso(d) };
-async function askSales(c, page, wide) {
-  const words = saleWords(c, wide), call = (tool, input) => cap.mcp.callTool(SNIPER, tool, input, { cache: false }).then(x => x.payload ?? x.structuredContent);
-  try { const p = await call('get_sold_history', { keyword: words, startDate: twoYears(), endDate: new Date().toISOString().slice(0, 10), ebaySite: 'ebay.com', sort: 'lastSoldDescending', limit: 50, page }); return { rows: readSales(p), more: !!p?.hasNextPage } }
-  catch (e) { if (page > 1 || !/unknown tool|tool not found|no such tool|not available/i.test(e?.message || '')) throw e; const p = await call('search_sold_comps', { keyword: words, count: 240, ebaySite: 'ebay.com' }); return { rows: readSales(p), more: false, recent: true } }
-}
-function getSales(c, older) {
-  const id = saleKey(c); if (salesBusy.has(id)) return salesBusy.get(id); const old = Dx().sales?.[id];
-  const job = (async () => {
-    let wide = older ? !!old?.wide : false, page = older ? (old?.page || 1) + 1 : 1, got = await askSales(c, page, wide);
-    if (!older && !got.rows.some(x => saleFits(c, x[2])) && c.no) { const w = await askSales(c, 1, true); if (w.rows.length) { got = w; wide = true } }
-    const fit = got.rows.filter(x => saleFits(c, x[2]) && x[0] >= twoYears());
-    return Store.put('sales', { id, at: Date.now(), page: older ? page : 1, more: got.more, wide, ...(got.recent ? { recent: true } : {}), rows: joinSales(fit, old?.rows || []).filter(x => x[0] >= twoYears()) });
-  })().finally(() => salesBusy.delete(id));
-  salesBusy.set(id, job); return job;
-}
-const salesWhy = e => { if (e?.code === 'bad_key') { toast('CompSniper didn’t accept that key.'); return 'connect' } if (e?.code === 'blocked_page') return 'CompSniper blocked this website from reading its answer.'; if (e?.code === 'offline') return 'You’re offline.'; const m = (e?.message || '') + JSON.stringify(e?.result?.structuredContent || ''); return /quota|allowance|used up/i.test(m) ? 'You’ve used this month’s CompSniper searches.' : /server_not|needs_reauth|selection/.test(e?.code || '') ? 'connect' : /not_granted|consent|blocked|approval|cancelled/.test(e?.code || '') ? 'Slab Wall needs your OK to use CompSniper.' : /rate/i.test((e?.code || '') + m) ? 'CompSniper is busy. Try again in a minute.' : 'The sales didn’t load.' };
+// ---------- past eBay sales of the open card ----------
+// The repository looks these up with CompSniper about once a month and saves them in sales/sales.json.
+const twoYears = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return iso(d) };
 function salesPanel(c, open) {
-  const box = $('sls'); if (!box || Store.demo) return; const id = saleKey(c), here = () => box.isConnected; let all = false, why = '';
+  const box = $('sls'), S = !Store.demo && window.SALES?.[saleKey(c)]; if (!box || !S) return; let all = false;
+  const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[0] >= twoYears() && +x[1] > 0);
+  const row = x => { const t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${+x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(+x[1])}</strong>`; return `<li>${/^\d+$/.test(x[3]) ? `<a href="https://www.ebay.com/itm/${x[3]}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
   const draw = () => {
-    if (!here()) return; const S = Dx().sales?.[id], busy = salesBusy.has(id), L = (S?.rows || []).filter(x => x[0] >= twoYears());
-    if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>eBay sales</span><b>Show</b></button>'; return on('slo', () => { open = true; start(0) }) }
-    const row = x => { const a = /^\d+$/.test(x[3]), t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(x[1])}</strong>`; return `<li>${a ? `<a href="https://www.ebay.com/itm/${x[3]}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
-    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S && !busy ? '<button class="btn dk sm" id="slr">Refresh</button>' : ''}</div>${L.length ? `<ul>${L.slice(0, all ? 400 : 8).map(row).join('')}</ul>` : ''}${busy ? '<p class="mute" role="status">Looking up sales</p>' : why === 'connect' ? '<label>CompSniper key<input id="slk" type="password" autocomplete="off" autocapitalize="off"></label><button class="btn" id="slv" style="margin-top:10px">Save key</button>' : why ? `<p class="mute">${esc(why)}</p>` : S && !L.length ? '<p class="mute">No matching sales in the last 2 years.</p>' : ''}${!busy && why !== 'connect' && (why || !S) ? '<button class="btn dk" id="slt" style="margin-top:10px">Try again</button>' : ''}${!busy && !why && L.length > 8 && !all ? `<button class="btn dk" id="sla">Show all ${L.length}</button>` : !busy && !why && S?.more ? '<button class="btn dk" id="slm">Look for older sales</button>' : ''}</div>`;
-    on('slv', () => { if (setSniperKey($('slk').value.trim())) run() }); on('slr', () => run()); on('slt', () => run()); on('sla', () => { all = true; draw() }); on('slm', () => { all = true; run(true) });
-  };
-  const run = async older => { why = ''; if (!cap.mcp) { why = 'connect'; return draw() } const job = getSales(c, older); draw(); try { await job } catch (e) { why = salesWhy(e) } draw() };
-  // wait a moment before a first lookup, so flipping through cards doesn't spend searches
-  const start = wait => { const S = Dx().sales?.[id], stale = !S || Date.now() - S.at > 30 * 864e5; if (!stale || !cap.mcp && S) return draw(); if (S) draw(); else box.innerHTML = '<div class="paper pop sls"><h3>eBay sales</h3><p class="mute" role="status">Looking up sales</p></div>'; setTimeout(async () => { if (!here()) return; await capMcp; if (here()) run() }, wait) };
-  open ? sniperKey() || Dx().sales?.[id] ? start(1200) : (why = 'connect', draw()) : draw();
+    if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>eBay sales</span><b>Show</b></button>'; return on('slo', () => { open = true; draw() }) }
+    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at))}</small>` : ''}</div>${L.length ? `<ul>${L.slice(0, all ? 400 : 8).map(row).join('')}</ul>` : '<p class="mute">No matching sales in the last 2 years.</p>'}${L.length > 8 && !all ? `<button class="btn dk" id="sla">Show all ${L.length}</button>` : ''}</div>`;
+    on('sla', () => { all = true; draw() });
+  }; draw();
 }
+try { localStorage.removeItem('slabwall.sniper') } catch {} // the key box is gone, so is any key it kept
 // everything you can change about one card
 const IK = { share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M6 11.500V19a1 1 0 001 1h10a1 1 0 001-1v-7.500"/>', edit: '<path d="M4 20l1-4.500L16.500 4a1.800 1.800 0 012.600 0l.900.900a1.800 1.800 0 010 2.600L8.500 19z"/><path d="M14.500 6l3.500 3.500"/>', off: '<circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/>', info: '<path d="M5 7h14M5 12h14M5 17h9"/>', look: '<path d="M12 4a8 8 0 000 16c1.500 0 2-1 1.500-2.200-.500-1.300.300-2.300 1.700-2.300H17a3 3 0 003-3C20 7.500 16.500 4 12 4z"/><path d="M8 11h.01M11 8h.01M15 8.500h.01"/>' };
 function cardMenu(id) {
@@ -358,3 +327,27 @@ M.addEventListener('pointerdown', e => { const b = e.target.closest('[data-c],[d
 async function live(c) {
   const st = $('st'), me = ++show3d.n; if (show3d.off || !st) return; const pic = photoOf(c); if (pic && show3d.nopic) return; st.classList.add('gl');
   // one view or the other, never both: the stage stays dark until the picture is in, and the plain card shows only if it can't be drawn
+  if (pic) { const im = await Promise.race([loadPic(pic), new Promise(r => setTimeout(r, 4000, 0))]); if (im === null) show3d.nopic = true; if (me !== show3d.n || !st.isConnected) return; if (!im) return st.classList.remove('gl') }
+  const plain = () => { show3d.off = true; show3d.film = null; if (st.isConnected) st.classList.remove('gl') }, w = prefs.v === 'wall' ? wall() : null, back = w ? toneOf(w) : DARK; await Promise.all([document.fonts?.load('600 40px Sans'), document.fonts?.load('400 30px Sans')]).catch(() => {});
+  const face = await slabFace(c, { label: w?.label, back, stock: true, W: 760 }); if (me !== show3d.n || !st.isConnected) return;
+  try { show3d.id = c.id; if (!show3d.film) show3d.film = newFilm(face, back); else show3d.film.swap(face, back, light(back)) } catch { show3d.film = null } if (!show3d.film) return plain();
+  const F = show3d.film, r = st.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5); F.shape(r.width / r.height); F.size(Math.round(r.width * d), Math.round(r.height * d)); st.prepend(show3d.cv);
+  const hand = { yaw: 0, pitch: 0, k: 0 }; let from = null, held = false, t = calm ? 0 : F.T * .62, last = performance.now(); const lim = (v, m) => m * Math.tanh(v / m);
+  st.onpointerdown = e => { from = [e.clientX, e.clientY, hand.k > .05 ? hand.yaw : 0, hand.k > .05 ? hand.pitch : 0]; held = true; try { st.setPointerCapture(e.pointerId) } catch {} };
+  st.onpointermove = e => { if (!from) return; hand.yaw = lim(from[2] + (e.clientX - from[0]) / r.width * 3.2, 1.25); hand.pitch = lim(from[3] + (e.clientY - from[1]) / r.height * 1.6, .5) }; st.onpointerup = st.onpointercancel = () => { from = null; held = false }; st.onpointerleave = null;
+  const loop = now => { if (me !== show3d.n || !show3d.cv.isConnected || !show3d.film) return; requestAnimationFrame(loop); if (document.hidden) return void (last = now); const dt = Math.min(.05, (now - last) / 1000); last = now; hand.k += ((held ? 1 : 0) - hand.k) * Math.min(1, dt * (held ? 12 : 2.6)); if (!calm) t += dt * (1 - hand.k * .9); F.frame(t, hand) }; F.frame(t, hand); requestAnimationFrame(loop); requestAnimationFrame(() => st.classList.add('on')); const T = trail(prefs.v === 'set' && c.ghost ? '' : c.id), k = T.indexOf(c.id); for (const x of [T[k + 1], T[k - 1]]) if (k >= 0 && get(x)) loadPic(photoOf(get(x)));
+}
+function tilt() {
+  const st = $('st'), sp = $('sp'); let dn = null, moved = 0, flip = 0; const set = (k, v) => sp.style.setProperty(k, v);
+  const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; set('--ry', x * 58 + 'deg'); set('--rx', -y * 40 + 'deg'); sp.querySelectorAll('.slab').forEach(s => { s.style.setProperty('--fx', 50 + x * 110 + '%'); s.style.setProperty('--fy', 50 + y * 90 + '%'); s.style.setProperty('--gx', 50 + x * 90 + '%'); s.style.setProperty('--gy', 40 + y * 90 + '%') }) };
+  st.onpointerdown = e => { dn = [e.clientX, e.clientY]; moved = 0; try { st.setPointerCapture(e.pointerId) } catch {} };
+  st.onpointermove = e => { if (dn) moved = Math.max(moved, Math.hypot(e.clientX - dn[0], e.clientY - dn[1])); if (dn && moved > 5 || !dn && e.pointerType === 'mouse') { sp.classList.add('drag'); move(e) } };
+  const up = e => { sp.classList.remove('drag'); if (dn && moved <= 5 && e.type === 'pointerup') { flip += 180; set('--fl', flip + 'deg') } dn = null; set('--rx', '0deg'); set('--ry', '0deg') }; st.onpointerup = up; st.onpointercancel = up; st.onpointerleave = e => { if (!dn) up(e) };
+}
+function value(id) {
+  const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
+  // what's typed into the guide boxes, kept beside the card
+  const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };
+  const save = (v, s) => { const vals = (c.vals || []).filter(x => x.d !== iso()); vals.push({ d: iso(), v, s: s || '' }); Store.put('cards', { ...typed(), vals }); render(); detail(id); toast('Value updated.') };
+  sheet(head('What’s it worth?') + `<p class="mute">${esc(c.name)}, ${esc(c.co)} ${esc(c.grade)}, ${esc(c.ed || '')}</p><label>Value today<input id="v" inputmode="decimal" placeholder="$" value="${c.vals?.length ? worth(c) : ''}"></label><h3 class="sub">Price guides</h3><div class="gd">${Object.entries(GUIDES).map(([k, n]) => { const g = guideOf(c, k); return `<a href="${where[k]}" target="_blank" rel="noopener">${n}</a><input id="g-${k}" inputmode="decimal" placeholder="$" aria-label="${n} price" value="${g ? g.v : ''}"><button class="btn dk sm" data-use="${k}">Use</button><small>${g ? 'As of ' + day(g.d) : 'No price yet'}</small>` }).join('')}</div><button class="btn" id="ok" style="margin-top:16px">Save</button><a class="btn ln" style="margin-top:10px" href="${soldUrl(c)}">See eBay sold prices</a>${cap.search ? '<button class="btn dk" id="ask" style="margin-top:10px">Ask Claude to find recent sales</button><div id="res"></div>' : ''}`, 'v');
+  dlg.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const v = $('g-' + b.dataset.use).value; if (num(v) == null) return toast('Type that guide’s price first.'); $('v').value = v; $('v').dataset.k = b.dataset.use; toast(GUIDES[b.dataset.use] + '’s price is filled in. Tap Save.') }); $('v').oninput = () => delete $('v').dataset.k;
