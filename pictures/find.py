@@ -49,7 +49,7 @@ def paths(number, console, name):
     flat = lambda s: re.sub(r"-+", "-", re.sub(r"[\s#.,:!?/]+", "-", s.lower())).strip("-")
     names = dict.fromkeys([flat(name), flat(name.replace("'", "")), flat(name.replace("&", "")), flat(name.replace(" #", " #"))])
     tail = number.lower()
-    ends = ["1st-edition-" + tail, tail] if number.startswith("LOB") else [tail]
+    ends = ["1st-edition-" + tail, tail] if number[:3] in ("LOB", "MRD", "MRL") else [tail]
     return [f"{console}/{n}-{e}" for e in ends for n in names]
 
 

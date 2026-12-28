@@ -215,3 +215,251 @@ JUMP-EN087	2670340	Darkness Metal, the Dragon of Dark Steel
 JUMP-EN088	2670341	Trishula, the Dragon of Icy Imprisonment
 JUMP-EN089	2670342	Judgment, the Dragon of Heaven
 JUMP-EN090	2670343	Dark Armed, the Dragon of Annihilation
+MRD-000	yugioh-metal-raiders	Gate Guardian
+MRD-001	yugioh-metal-raiders	Feral Imp
+MRD-002	yugioh-metal-raiders	Winged Dragon, Guardian of the Fortress #1
+MRD-003	yugioh-metal-raiders	Summoned Skull
+MRD-004	yugioh-metal-raiders	Rock Ogre Grotto #1
+MRD-005	yugioh-metal-raiders	Armored Lizard
+MRD-006	yugioh-metal-raiders	Killer Needle
+MRD-007	yugioh-metal-raiders	Larvae Moth
+MRD-008	yugioh-metal-raiders	Harpie Lady
+MRD-009	yugioh-metal-raiders	Harpie Lady Sisters
+MRD-010	yugioh-metal-raiders	Kojikocy
+MRD-011	yugioh-metal-raiders	Cocoon of Evolution
+MRD-012	yugioh-metal-raiders	Crawling Dragon
+MRD-013	yugioh-metal-raiders	Armored Zombie
+MRD-014	yugioh-metal-raiders	Mask of Darkness
+MRD-015	yugioh-metal-raiders	Doma The Angel of Silence
+MRD-016	yugioh-metal-raiders	White Magical Hat
+MRD-017	yugioh-metal-raiders	Big Eye
+MRD-018	yugioh-metal-raiders	Black Skull Dragon
+MRD-019	yugioh-metal-raiders	Masked Sorcerer
+MRD-020	yugioh-metal-raiders	Roaring Ocean Snake
+MRD-021	yugioh-metal-raiders	Water Omotics
+MRD-022	yugioh-metal-raiders	Ground Attacker Bugroth
+MRD-023	yugioh-metal-raiders	Petit Moth
+MRD-024	yugioh-metal-raiders	Elegant Egotist
+MRD-025	yugioh-metal-raiders	Sanga of the Thunder
+MRD-026	yugioh-metal-raiders	Kazejin
+MRD-027	yugioh-metal-raiders	Suijin
+MRD-028	yugioh-metal-raiders	Mystic Lamp
+MRD-029	yugioh-metal-raiders	Steel Scorpion
+MRD-030	yugioh-metal-raiders	Ocubeam
+MRD-031	yugioh-metal-raiders	Leghul
+MRD-032	yugioh-metal-raiders	Ooguchi
+MRD-033	yugioh-metal-raiders	Leogun
+MRD-034	yugioh-metal-raiders	Blast Juggler
+MRD-035	yugioh-metal-raiders	Jinzo #7
+MRD-036	yugioh-metal-raiders	Magician of Faith
+MRD-037	yugioh-metal-raiders	Ancient Elf
+MRD-038	yugioh-metal-raiders	Deepsea Shark
+MRD-039	yugioh-metal-raiders	Bottom Dweller
+MRD-040	yugioh-metal-raiders	Destroyer Golem
+MRD-041	yugioh-metal-raiders	Kaminari Attack
+MRD-042	yugioh-metal-raiders	Rainbow Flower
+MRD-043	yugioh-metal-raiders	Morinphen
+MRD-044	yugioh-metal-raiders	Mega Thunderball
+MRD-045	yugioh-metal-raiders	Tongyo
+MRD-046	yugioh-metal-raiders	Empress Judge
+MRD-047	yugioh-metal-raiders	Pale Beast
+MRD-048	yugioh-metal-raiders	Electric Lizard
+MRD-049	yugioh-metal-raiders	Hunter Spider
+MRD-050	yugioh-metal-raiders	Ancient Lizard Warrior
+MRD-051	yugioh-metal-raiders	Queen's Double
+MRD-052	yugioh-metal-raiders	Trent
+MRD-053	yugioh-metal-raiders	Disk Magician
+MRD-054	yugioh-metal-raiders	Hyosube
+MRD-055	yugioh-metal-raiders	Hibikime
+MRD-056	yugioh-metal-raiders	Fake Trap
+MRD-057	yugioh-metal-raiders	Tribute to The Doomed
+MRD-058	yugioh-metal-raiders	Soul Release
+MRD-059	yugioh-metal-raiders	The Cheerful Coffin
+MRD-060	yugioh-metal-raiders	Change of Heart
+MRD-061	yugioh-metal-raiders	Baby Dragon
+MRD-062	yugioh-metal-raiders	Blackland Fire Dragon
+MRD-063	yugioh-metal-raiders	Swamp Battleguard
+MRD-064	yugioh-metal-raiders	Battle Steer
+MRD-065	yugioh-metal-raiders	Time Wizard
+MRD-066	yugioh-metal-raiders	Saggi the Dark Clown
+MRD-067	yugioh-metal-raiders	Dragon Piper
+MRD-068	yugioh-metal-raiders	Illusionist Faceless Mage
+MRD-069	yugioh-metal-raiders	Sangan
+MRD-070	yugioh-metal-raiders	Great Moth
+MRD-071	yugioh-metal-raiders	Kuriboh
+MRD-072	yugioh-metal-raiders	Jellyfish
+MRD-073	yugioh-metal-raiders	Castle of Dark Illusions
+MRD-074	yugioh-metal-raiders	King of Yamimakai
+MRD-075	yugioh-metal-raiders	Catapult Turtle
+MRD-076	yugioh-metal-raiders	Mystic Horseman
+MRD-077	yugioh-metal-raiders	Rabid Horseman
+MRD-078	yugioh-metal-raiders	Crass Clown
+MRD-079	yugioh-metal-raiders	Pumpking the King of Ghosts
+MRD-080	yugioh-metal-raiders	Dream Clown
+MRD-081	yugioh-metal-raiders	Tainted Wisdom
+MRD-082	yugioh-metal-raiders	Ancient Brain
+MRD-083	yugioh-metal-raiders	Guardian of the Labyrinth
+MRD-084	yugioh-metal-raiders	Prevent Rat
+MRD-085	yugioh-metal-raiders	The Little Swordsman of Aile
+MRD-086	yugioh-metal-raiders	Princess of Tsurugi
+MRD-087	yugioh-metal-raiders	Protector of the Throne
+MRD-088	yugioh-metal-raiders	Tremendous Fire
+MRD-089	yugioh-metal-raiders	Jirai Gumo
+MRD-090	yugioh-metal-raiders	Shadow Ghoul
+MRD-091	yugioh-metal-raiders	Labyrinth Tank
+MRD-092	yugioh-metal-raiders	Ryu-Kishin Powered
+MRD-093	yugioh-metal-raiders	Bickuribox
+MRD-094	yugioh-metal-raiders	Giltia the D. Knight
+MRD-095	yugioh-metal-raiders	Launcher Spider
+MRD-096	yugioh-metal-raiders	Giga-Tech Wolf
+MRD-097	yugioh-metal-raiders	Thunder Dragon
+MRD-098	yugioh-metal-raiders	7 Colored Fish
+MRD-099	yugioh-metal-raiders	The Immortal of Thunder
+MRD-100	yugioh-metal-raiders	Punished Eagle
+MRD-101	yugioh-metal-raiders	Insect Soldiers of the Sky
+MRD-102	yugioh-metal-raiders	Hoshiningen
+MRD-103	yugioh-metal-raiders	Musician King
+MRD-104	yugioh-metal-raiders	Yado Karu
+MRD-105	yugioh-metal-raiders	Cyber Saurus
+MRD-106	yugioh-metal-raiders	Cannon Soldier
+MRD-107	yugioh-metal-raiders	Muka Muka
+MRD-108	yugioh-metal-raiders	The Bistro Butcher
+MRD-109	yugioh-metal-raiders	Star Boy
+MRD-110	yugioh-metal-raiders	Milus Radiant
+MRD-111	yugioh-metal-raiders	Flame Cerebrus
+MRD-112	yugioh-metal-raiders	Niwatori
+MRD-113	yugioh-metal-raiders	Dark Elf
+MRD-114	yugioh-metal-raiders	Mushroom Man #2
+MRD-115	yugioh-metal-raiders	Lava Battleguard
+MRD-116	yugioh-metal-raiders	Witch of the Black Forest
+MRD-117	yugioh-metal-raiders	Little Chimera
+MRD-118	yugioh-metal-raiders	Bladefly
+MRD-119	yugioh-metal-raiders	Lady of Faith
+MRD-120	yugioh-metal-raiders	Twin-Headed Thunder Dragon
+MRD-121	yugioh-metal-raiders	Witch's Apprentice
+MRD-122	yugioh-metal-raiders	Blue-Winged Crown
+MRD-123	yugioh-metal-raiders	Skull Knight
+MRD-124	yugioh-metal-raiders	Gazelle the King of Mythical Beasts
+MRD-125	yugioh-metal-raiders	Garnecia Elefantis
+MRD-126	yugioh-metal-raiders	Barrel Dragon
+MRD-127	yugioh-metal-raiders	Solemn Judgment
+MRD-128	yugioh-metal-raiders	Magic Jammer
+MRD-129	yugioh-metal-raiders	Seven Tools of the Bandit
+MRD-130	yugioh-metal-raiders	Horn of Heaven
+MRD-131	yugioh-metal-raiders	Shield & Sword
+MRD-132	yugioh-metal-raiders	Sword of Deep-Seated
+MRD-133	yugioh-metal-raiders	Block Attack
+MRD-134	yugioh-metal-raiders	The Unhappy Maiden
+MRD-135	yugioh-metal-raiders	Robbin' Goblin
+MRD-136	yugioh-metal-raiders	Germ Infection
+MRD-137	yugioh-metal-raiders	Paralyzing Potion
+MRD-138	yugioh-metal-raiders	Mirror Force
+MRD-139	yugioh-metal-raiders	Ring of Magnetism
+MRD-140	yugioh-metal-raiders	Share the Pain
+MRD-141	yugioh-metal-raiders	Stim-Pack
+MRD-142	yugioh-metal-raiders	Heavy Storm
+MRD-143	yugioh-metal-raiders	Thousand Dragon
+MRL-000	yugioh-magic-ruler	Blue-Eyes Toon Dragon
+MRL-001	yugioh-magic-ruler	Penguin Knight
+MRL-002	yugioh-magic-ruler	Axe of Despair
+MRL-003	yugioh-magic-ruler	Black Pendant
+MRL-004	yugioh-magic-ruler	Horn of Light
+MRL-005	yugioh-magic-ruler	Malevolent Nuzzler
+MRL-006	yugioh-magic-ruler	Spellbinding Circle
+MRL-007	yugioh-magic-ruler	Metal Fish
+MRL-008	yugioh-magic-ruler	Electric Snake
+MRL-009	yugioh-magic-ruler	Queen Bird
+MRL-010	yugioh-magic-ruler	Ameba
+MRL-011	yugioh-magic-ruler	Peacock
+MRL-012	yugioh-magic-ruler	Maha Vailo
+MRL-013	yugioh-magic-ruler	Guardian of the Throne Room
+MRL-014	yugioh-magic-ruler	Fire Kraken
+MRL-015	yugioh-magic-ruler	Minar
+MRL-016	yugioh-magic-ruler	Griggle
+MRL-017	yugioh-magic-ruler	Tyhone #2
+MRL-018	yugioh-magic-ruler	Ancient One of the Deep Forest
+MRL-019	yugioh-magic-ruler	Dark Witch
+MRL-020	yugioh-magic-ruler	Weather Report
+MRL-021	yugioh-magic-ruler	Mechanical Snail
+MRL-022	yugioh-magic-ruler	Giant Turtle Who Feeds on Flames
+MRL-023	yugioh-magic-ruler	Liquid Beast
+MRL-024	yugioh-magic-ruler	Hiro's Shadow Scout
+MRL-025	yugioh-magic-ruler	High Tide Gyojin
+MRL-026	yugioh-magic-ruler	Invader of the Throne
+MRL-027	yugioh-magic-ruler	Whiptail Crow
+MRL-028	yugioh-magic-ruler	Slot Machine
+MRL-029	yugioh-magic-ruler	Relinquished
+MRL-030	yugioh-magic-ruler	Red Archery Girl
+MRL-031	yugioh-magic-ruler	Gravekeeper's Servant
+MRL-032	yugioh-magic-ruler	Curse of Fiend
+MRL-033	yugioh-magic-ruler	Upstart Goblin
+MRL-034	yugioh-magic-ruler	Toll
+MRL-035	yugioh-magic-ruler	Final Destiny
+MRL-036	yugioh-magic-ruler	Snatch Steal
+MRL-037	yugioh-magic-ruler	Chorus of Sanctuary
+MRL-038	yugioh-magic-ruler	Confiscation
+MRL-039	yugioh-magic-ruler	Delinquent Duo
+MRL-040	yugioh-magic-ruler	Darkness Approaches
+MRL-041	yugioh-magic-ruler	Fairy's Hand Mirror
+MRL-042	yugioh-magic-ruler	Tailor of the Fickle
+MRL-043	yugioh-magic-ruler	Rush Recklessly
+MRL-044	yugioh-magic-ruler	The Reliable Guardian
+MRL-045	yugioh-magic-ruler	The Forceful Sentry
+MRL-046	yugioh-magic-ruler	Chain Energy
+MRL-047	yugioh-magic-ruler	Mystical Space Typhoon
+MRL-048	yugioh-magic-ruler	Giant Trunade
+MRL-049	yugioh-magic-ruler	Painful Choice
+MRL-050	yugioh-magic-ruler	Snake Fang
+MRL-051	yugioh-magic-ruler	Black Illusion Ritual
+MRL-052	yugioh-magic-ruler	Octoberser
+MRL-053	yugioh-magic-ruler	Psychic Kappa
+MRL-054	yugioh-magic-ruler	Horn of the Unicorn
+MRL-055	yugioh-magic-ruler	Labyrinth Wall
+MRL-056	yugioh-magic-ruler	Wall Shadow
+MRL-057	yugioh-magic-ruler	Twin Long Rods #2
+MRL-058	yugioh-magic-ruler	Stone Ogre Grotto
+MRL-059	yugioh-magic-ruler	Magical Labyrinth
+MRL-060	yugioh-magic-ruler	Eternal Rest
+MRL-061	yugioh-magic-ruler	Megamorph
+MRL-062	yugioh-magic-ruler	Commencement Dance
+MRL-063	yugioh-magic-ruler	Hamburger Recipe
+MRL-064	yugioh-magic-ruler	House of Adhesive Tape
+MRL-065	yugioh-magic-ruler	Eatgaboon
+MRL-066	yugioh-magic-ruler	Turtle Oath
+MRL-067	yugioh-magic-ruler	Performance of Sword
+MRL-068	yugioh-magic-ruler	Hungry Burger
+MRL-069	yugioh-magic-ruler	Crab Turtle
+MRL-070	yugioh-magic-ruler	Ryu-Ran
+MRL-071	yugioh-magic-ruler	Manga Ryu-Ran
+MRL-072	yugioh-magic-ruler	Toon Mermaid
+MRL-073	yugioh-magic-ruler	Toon Summoned Skull
+MRL-074	yugioh-magic-ruler	Jigen Bakudan
+MRL-075	yugioh-magic-ruler	Hyozanryu
+MRL-076	yugioh-magic-ruler	Toon World
+MRL-077	yugioh-magic-ruler	Cyber Jar
+MRL-078	yugioh-magic-ruler	Banisher of the Light
+MRL-079	yugioh-magic-ruler	Giant Rat
+MRL-080	yugioh-magic-ruler	Senju of the Thousand Hands
+MRL-081	yugioh-magic-ruler	UFO Turtle
+MRL-082	yugioh-magic-ruler	Flash Assailant
+MRL-083	yugioh-magic-ruler	Karate Man
+MRL-084	yugioh-magic-ruler	Dark Zebra
+MRL-085	yugioh-magic-ruler	Giant Germ
+MRL-086	yugioh-magic-ruler	Nimble Momonga
+MRL-087	yugioh-magic-ruler	Spear Cretin
+MRL-088	yugioh-magic-ruler	Shining Angel
+MRL-089	yugioh-magic-ruler	Boar Soldier
+MRL-090	yugioh-magic-ruler	Mother Grizzly
+MRL-091	yugioh-magic-ruler	Flying Kamakiri #1
+MRL-092	yugioh-magic-ruler	Ceremonial Bell
+MRL-093	yugioh-magic-ruler	Sonic Bird
+MRL-094	yugioh-magic-ruler	Mystic Tomato
+MRL-095	yugioh-magic-ruler	Kotodama
+MRL-096	yugioh-magic-ruler	Gaia Power
+MRL-097	yugioh-magic-ruler	Umiiruka
+MRL-098	yugioh-magic-ruler	Molten Destruction
+MRL-099	yugioh-magic-ruler	Rising Air Current
+MRL-100	yugioh-magic-ruler	Luminous Spark
+MRL-101	yugioh-magic-ruler	Mystic Plasma Zone
+MRL-102	yugioh-magic-ruler	Messenger of Peace
+MRL-103	yugioh-magic-ruler	Serpent Night Dragon
