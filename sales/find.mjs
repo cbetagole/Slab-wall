@@ -9,6 +9,7 @@ if (!KEY) { console.log('No COMPSNIPER_KEY secret yet, so nothing was looked up.
 const mod = { exports: {} }; new Function('module', fs.readFileSync(here('../data.js'), 'utf8') + fs.readFileSync(here('../cards.js'), 'utf8'))(mod);
 const { saleKey, saleWords, saleFits, readSales, joinSales } = mod.exports;
 const cards = JSON.parse(fs.readFileSync(here('cards.json'), 'utf8')), all = JSON.parse(fs.readFileSync(here('sales.json'), 'utf8'));
+const NOT = fs.existsSync(here('not.json')) ? JSON.parse(fs.readFileSync(here('not.json'), 'utf8')) : {}; // sales eBay's own details say aren't the card
 const today = new Date(), day = d => d.toISOString().slice(0, 10), from = new Date(today); from.setFullYear(from.getFullYear() - 2);
 let used = 0;
 
@@ -30,7 +31,7 @@ due.sort((a, b) => (all[saleKey(a)]?.at || '').localeCompare(all[saleKey(b)]?.at
 let done = 0, failed = 0, bad = false;
 for (const c of due) {
   try {
-    const fits = L => L.filter(x => saleFits(c, x[2]) && x[0] >= day(from));
+    const fits = L => L.filter(x => !NOT[x[3]] && saleFits(c, x[2]) && x[0] >= day(from));
     let got = fits(await ask(c, false));
     // nothing under its number: once every card has had a turn, try again without it
     if (!got.length && c.no && used + (due.length - done - 1) < MOST) got = fits(await ask(c, true));

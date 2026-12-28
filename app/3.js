@@ -1,3 +1,4 @@
+const loadPic = ph => { const u = ph?.url; if (!okPic(u)) return Promise.resolve(null); if (!picCache.has(u)) picCache.set(u, (async () => { for (const s of new Set(drawable(u))) { const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.src = s; try { await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 12000))]); return im } catch {} } setTimeout(() => picCache.delete(u), 30000); return null })()); return picCache.get(u) };
 const loadTurned = async c => { const ph = photoOf(c), im = await loadPic(ph); return im && ph.k !== 'slab' ? turned(im, quarter(im.naturalWidth, im.naturalHeight, c.turn)) : im };
 // draws the part of a photo that its card shows into a box
 function drawPhoto(x, im, ph, X, Y, W, H) { const [px, py, z] = spot(ph), k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.save(); x.beginPath(); x.roundRect(X, Y, W, H, W * .02); x.clip(); x.drawImage(im, X + (W - w) * px / 100, Y + (H - h) * py / 100, w, h); x.restore() }
@@ -266,7 +267,3 @@ function vlLive() { const A = all(), H = held(); if (prefs.v !== 'value' || dlg.
 // a backup is one file with your cards, walls, sets and saved sales
 async function backUp() { const D = Dx(), t = JSON.stringify({ slabwall: 1, made: iso(), ...Object.fromEntries(['cards', 'walls', 'sets', 'sales'].map(k => [k, Object.values(D[k] || {})])) }); await saveFile('slab-wall-backup-' + iso() + '.json', new Blob([t], { type: 'application/json' })) }
 function restore() {
-  sheet(head('Restore a backup') + `<p class="mute">Cards in the file replace the same cards here. Nothing else is removed.</p><label class="btn" style="color:#131415">Choose the file<input id="bf" type="file" accept=".json,application/json" hidden></label><p id="bm" role="status" hidden></p>`);
-  on('bf', async e => { const f = e.target.files[0]; if (f && !loadBackup(await f.text())) { const m = $('bm'); m.hidden = false; m.textContent = 'That isn’t a Slab Wall backup.' } }, 'onchange');
-}
-function loadBackup(t) {

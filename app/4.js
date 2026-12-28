@@ -1,3 +1,7 @@
+  sheet(head('Restore a backup') + `<p class="mute">Cards in the file replace the same cards here. Nothing else is removed.</p><label class="btn" style="color:#131415">Choose the file<input id="bf" type="file" accept=".json,application/json" hidden></label><p id="bm" role="status" hidden></p>`);
+  on('bf', async e => { const f = e.target.files[0]; if (f && !loadBackup(await f.text())) { const m = $('bm'); m.hidden = false; m.textContent = 'That isn’t a Slab Wall backup.' } }, 'onchange');
+}
+function loadBackup(t) {
   let n = 0; try { const D = JSON.parse(t); if (D.slabwall !== 1 || !Array.isArray(D.cards)) return false; const ok = x => x && typeof x === 'object' && /^[\w-]{1,120}$/.test(x.id || ''); for (const k of ['cards', 'walls', 'sets', 'sales']) for (const x of (D[k] || []).filter(ok)) { if (k === 'cards' && typeof x.name !== 'string') continue; Store.put(k, x); if (k === 'cards') n++ } } catch { return false }
   if (Dx().walls.main) prefs.wall = 'main'; close(); enter = fresh = true; go('value'); toast(`${pl(n, 'card')} restored.`); return true
 }

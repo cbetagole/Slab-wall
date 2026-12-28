@@ -17,7 +17,7 @@ async function facts(id) {
   const r = await fetch(`${HOST}/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=${id}`, { headers: { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' }, signal: AbortSignal.timeout(30000) }); await new Promise(k => setTimeout(k, WAIT));
   if (!r.ok) { if ([401, 403, 429].includes(r.status)) { const e = new Error(`error ${r.status}`); e.stop = true; throw e } return null }
   const b = await r.json(), D = (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' ')]), A = (b.localizedAspects || []).map(a => [a.name, a.value]), of = n => (D.find(x => x[0] === n) || A.find(x => x[0] === n) || [])[1] || '';
-  return seen[id] = [today, b.conditionId === '2750' || /^yes$/i.test(of('Graded')) && b.conditionId !== '4000' ? 1 : b.conditionId === '4000' || /^no$/i.test(of('Graded')) ? 0 : null, of('Professional Grader'), of('Grade'), of('Language')];
+  return seen[id] = [today, b.conditionId === '2750' || b.conditionId !== '4000' && (/^yes$/i.test(of('Graded')) || of('Professional Grader')) ? 1 : b.conditionId || /^no$/i.test(of('Graded')) ? 0 : null, of('Professional Grader'), of('Grade'), of('Language')];
 }
 // why a listing isn't this card after all; '' when nothing contradicts it
 function wrong(c, f) {
@@ -46,6 +46,16 @@ for (const c of cards) {
   catch (e) { if (old[k]) out[k] = old[k]; console.log(`${c.name}: ${e.message}`); if (e.stop || ++failed >= 4) { console.log(e.stop ? 'eBay refused the search. The keys may still need approval, or today’s searches are used up.' : 'eBay isn’t answering, so it stopped.'); for (const x of cards) out[saleKey(x)] ||= old[saleKey(x)]; process.exitCode = 1; break } }
 }
 fs.writeFileSync(here('live.json'), '{\n' + Object.keys(out).filter(k => out[k]).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(out[k])).join(',\n') + '\n}\n');
+// recent sales get the same check while eBay still shows them; one that isn't this card is taken out and kept out
+const SF = here('../sales/sales.json'), NF = here('../sales/not.json');
+if (fs.existsSync(SF)) try {
+  const S = JSON.parse(fs.readFileSync(SF, 'utf8')), N = fs.existsSync(NF) ? JSON.parse(fs.readFileSync(NF, 'utf8')) : {}; let cut = 0, looked = 0;
+  for (const c of cards) { const s = S[saleKey(c)]; if (!s) continue; const keep = [];
+    for (const x of s.rows) { const f = x[3] && new Date(today) - new Date(x[0]) < 80 * 864e5 ? (looked++, await facts(x[3])) : null, no = N[x[3]] || wrong(c, f); if (no) { N[x[3]] = no; cut++; console.log(`sale taken out, ${no}: ${c.name}, ${x[0]}, ${x[1]}, ${x[2]}`) } else keep.push(x) }
+    s.rows = keep }
+  if (cut) { const put = (f, o) => fs.writeFileSync(f, '{\n' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n'); put(SF, S); put(NF, N) }
+  console.log(`${looked} recent sales checked, ${cut} taken out.`);
+} catch (e) { console.log(`Sales not checked: ${e.message}`) }
 for (const k of Object.keys(seen)) if (new Date(today) - new Date(seen[k][0]) > 90 * 864e5) delete seen[k]; // read again after three months
 fs.writeFileSync(here('checked.json'), '{\n' + Object.keys(seen).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(seen[k])).join(',\n') + '\n}\n');
 console.log(`${found} of ${cards.length} cards are for sale now. ${read} listings read, ${out_} left out.`);

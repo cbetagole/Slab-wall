@@ -289,7 +289,7 @@ function detail(id) {
   ${c.sold ? `<p class="mute">Sold ${day(c.sold.date)}.</p>` : ''}${popPanel(c)}${c.sold ? '' : '<div id="sls"></div>'}`);
   nav.bind(); salesPanel(c, money());
   on('off', () => { const old = Dx().walls[here.id] || here; saveWall(withIds(here, idsOf(here).filter(x => x !== id))); close(); render(); undo(`Taken off ${here.name}.`, () => saveWall(old)) });
-  on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
+  on('gl', e => { const b = e.currentTarget, show = b.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.gr [data-low]').forEach(x => { x.hidden = !show }); b.setAttribute('aria-expanded', show); b.textContent = (show ? 'Hide' : 'Show') + ' PSA 1 to 5' }); on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
   dressTone($('st')); tilt(); live(c);
 }
 // ---------- past eBay sales of the open card ----------
@@ -363,4 +363,3 @@ function value(id) {
   const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
   // what's typed into the guide boxes, kept beside the card
   const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };
-  const save = (v, s) => { const vals = (c.vals || []).filter(x => x.d !== iso()); vals.push({ d: iso(), v, s: s || '' }); Store.put('cards', { ...typed(), vals }); render(); detail(id); toast('Value updated.') };
