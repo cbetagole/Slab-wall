@@ -16,8 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: node live/find.mjs
         env:
-          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
-          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          EBAY_APP_ID: ${{ secrets.EBAY_APP_ID }}
+          EBAY_CERT_ID: ${{ secrets.EBAY_CERT_ID }}
       - if: always()
         run: |
           git config user.name "github-actions[bot]"

@@ -28,8 +28,8 @@ for (const c of due) {
     if (old(c)) { n = []; at = today; for (const m of [60, 24, 12]) n.unshift(count(m) ?? (await ask(c, m)).n) }
     const [one, two, five] = n; if (!(one <= two && two <= five && five <= ever.n)) throw new Error(`the counts don’t add up: ${one}, ${two}, ${five}, ${ever.n}`);
     // [different slabs seen, sales whose slab isn't known]: sales past the 50 listed, or listed without a cert number
-    const slabs = (rows, total) => { const certs = rows.map(x => x[5]).filter(Boolean); return [new Set(certs).size, Math.max(0, total - certs.length)] }, year = L.filter(x => x[0] >= ago(12));
-    all[c.key] = { at, n, u: { at: today, year: slabs(year, count(12) ?? Math.max(one, year.length)), ever: slabs(L, ever.n) } }; rows[c.key] = L; done++; bad = 0; console.log(`${c.name}: ${one}, ${two}, ${five}, ${ever.n} ever`);
+    const slabs = (rows, total) => { const certs = rows.map(x => x[5]).filter(Boolean); return [new Set(certs).size, Math.max(0, total - certs.length)] }, late = L.filter(x => x[0] >= ago(24));
+    all[c.key] = { at, n, u: { at: today, two: slabs(late, count(24) ?? Math.max(two, late.length)), ever: slabs(L, ever.n) } }; rows[c.key] = L; done++; bad = 0; console.log(`${c.name}: ${one}, ${two}, ${five}, ${ever.n} ever`);
   } catch (e) { console.log(e instanceof Stop ? e.message : `${c.name}: ${e.message}`); if (e instanceof Stop || ++bad >= 4) break }
 }
 const put = (f, o) => fs.writeFileSync(here(f), '{\n' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n'); put('counts.json', all); put('sales.json', rows);

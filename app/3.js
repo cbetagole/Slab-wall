@@ -1,5 +1,3 @@
-function drawPhoto(x, im, ph, X, Y, W, H) { const [px, py, z] = spot(ph), k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.save(); x.beginPath(); x.roundRect(X, Y, W, H, W * .02); x.clip(); x.drawImage(im, X + (W - w) * px / 100, Y + (H - h) * py / 100, w, h); x.restore() }
-const toJpeg = (cv, q = .85) => new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error('blank')), 'image/jpeg', q) } catch (e) { no(e) } });
 async function saveFile(filename, data) { if (!cap.dl) return toast('Files can’t be saved here right now.'), false; try { await cap.dl.save({ filename, data }); return true } catch (e) { toast({ declined: 'Not saved.', host_unavailable: 'This app can’t save files. Open Slab Wall in a browser to save it.', rate_limited: 'Wait a moment, then try again.' }[e?.code] || 'That didn’t save. Try again.'); return false } }
 function record() {
   const H = held(), W = walls().filter(w => idsOf(w).length), nc = H.filter(c => c.co !== 'Raw' && !c.cert).length, np = H.filter(c => !c.photo || c.photo.stock).length;
@@ -268,3 +266,7 @@ function restore() {
   on('bf', async e => { const f = e.target.files[0]; if (f && !loadBackup(await f.text())) { const m = $('bm'); m.hidden = false; m.textContent = 'That isn’t a Slab Wall backup.' } }, 'onchange');
 }
 function loadBackup(t) {
+  let n = 0; try { const D = JSON.parse(t); if (D.slabwall !== 1 || !Array.isArray(D.cards)) return false; const ok = x => x && typeof x === 'object' && /^[\w-]{1,120}$/.test(x.id || ''); for (const k of ['cards', 'walls', 'sets', 'sales']) for (const x of (D[k] || []).filter(ok)) { if (k === 'cards' && typeof x.name !== 'string') continue; Store.put(k, x); if (k === 'cards') n++ } } catch { return false }
+  if (Dx().walls.main) prefs.wall = 'main'; close(); enter = fresh = true; go('value'); toast(`${pl(n, 'card')} restored.`); return true
+}
+// which price guide the total uses

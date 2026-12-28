@@ -1,7 +1,3 @@
-  let n = 0; try { const D = JSON.parse(t); if (D.slabwall !== 1 || !Array.isArray(D.cards)) return false; const ok = x => x && typeof x === 'object' && /^[\w-]{1,120}$/.test(x.id || ''); for (const k of ['cards', 'walls', 'sets', 'sales']) for (const x of (D[k] || []).filter(ok)) { if (k === 'cards' && typeof x.name !== 'string') continue; Store.put(k, x); if (k === 'cards') n++ } } catch { return false }
-  if (Dx().walls.main) prefs.wall = 'main'; close(); enter = fresh = true; go('value'); toast(`${pl(n, 'card')} restored.`); return true
-}
-// which price guide the total uses
 function sources() { sheet(head('Price source') + guidePanel(held()).replace('<div class="paper"><h3>Price guides</h3>', '<div>')); on('sg', () => guideShots(sources)); dlg.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { close(); useGuide(b.dataset.g) }) }
 async function exportCsv() { const t = csv(all()); if (cap.dl) { try { await cap.dl.save({ filename: 'slab-wall-' + iso() + '.csv', data: t }); return } catch (e) { if (/declin|cancel/i.test(e?.code || '')) return } } sheet(head('Your records') + '<p>Copy this and paste it into a spreadsheet.</p><pre id="pr"></pre><button class="btn" id="cp" style="margin-top:12px">Copy</button>'); $('pr').textContent = t; on('cp', () => copy(t)) }
 // ---------- example collection: made-up prices, never saved ----------
