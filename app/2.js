@@ -17,7 +17,7 @@
 // c.pops = [{ d, at: graded the same as yours, up: graded higher, all: every grade }], oldest first
 // PSA's counts for the open card, from pop/pop.json
 const psaKey = c => c.set === 'LOB' ? c.ed === '1st Edition' ? `LOB-${c.no}-1st` : c.ed === 'Unlimited' ? `LOB-${c.no}-unl` : '' : [c.set, c.no, c.set === 'GBI' ? saleKind(c) || '?' : ''].filter(Boolean).join('-');
-const psaPop = c => { const P = !Store.demo && c.co === 'PSA' && window.POP, i = P ? (P.grades || []).indexOf(String(c.grade)) : -1; return i < 0 ? [] : (P.cards?.[psaKey(c)] || []).map(([d, n, all]) => ({ d, at: n[i], up: n.slice(i + 1).reduce((a, b) => a + b, 0), all })) };
+const psaPop = c => { const P = !Store.demo && c.co === 'PSA' && window.POP, i = P ? (P.grades || []).indexOf(String(c.grade)) : -1; const k = psaKey(c), L = i < 0 ? [] : (P.cards?.[k] || []).map(([d, n, all]) => ({ d, at: n[i], up: n.slice(i + 1).reduce((a, b) => a + b, 0), all })), seen = P?.daily?.[k]; return L.length && seen > L.at(-1).d ? [...L, { ...L.at(-1), d: seen }] : L };
 const popOf = c => { const mine = ownPops(c), had = new Set(mine.map(p => p.d)); return [...mine, ...psaPop(c).filter(p => !had.has(p.d))].sort((a, b) => a.d < b.d ? -1 : 1) };
 const ownPops = c => (c.pops || []).filter(p => p && /^\d{4}-\d\d-\d\d$/.test(p.d) && p.at >= 0).sort((a, b) => a.d < b.d ? -1 : 1), whole = v => Math.round(+v).toLocaleString('en-US');
 function popGraph(L) {
@@ -31,6 +31,11 @@ function popAll(c) {
   return `<ul class="gr">${G.map((g, i) => [g, h[1][i]]).filter(([g, n]) => n || !g.includes('.') || g === String(c.grade)).reverse().map(([g, n]) => row('PSA ' + g, n, g === String(c.grade))).join('')}${rest > 0 ? row('Other', rest) : ''}<li class="all"><span>All grades</span><i></i><b>${whole(h[2])}</b><em>100%</em></li></ul>`;
 }
 // what happened to the copies in his grade: from counts/counts.json (PSA's recorded sales) and live/live.json (eBay listings, under a day old)
+// the days new copies in his grade showed up, latest first
+function popNew(c) {
+  const L = psaPop(c), N = L.map((p, i) => [p.d, i ? p.at - L[i - 1].at : 0]).filter(x => x[1]).reverse(); if (!N.length) return '';
+  return `<h4><span>New ${esc(c.co)} ${esc(c.grade)}s</span></h4>${popGraph(L)}<ul class="fx">${N.slice(0, 6).map(([d, n]) => `<li><span>${esc(day(d))}</span><b>${n > 0 ? '+' : '−'}${whole(Math.abs(n))}</b><em></em></li>`).join('')}</ul>`;
+}
 function popFacts(c) {
   const N = window.COUNTS?.[saleKey(c)], u = N?.u, pop = psaPop(c).at(-1).at, V = window.LIVE?.[saleKey(c)], on = V && Date.now() - new Date(V.at) < 864e5 ? V : null, g = `${c.co} ${c.grade}`;
   const row = (t, v, more = '') => `<li><span>${t}</span><b${v == null ? ' class="no"' : ''}>${v ?? 'Not counted yet'}</b><em>${more}</em></li>`;
@@ -44,7 +49,7 @@ function popPanel(c) {
   if (c.co === 'Raw' || c.sold) return ''; const L = popOf(c), p = L.at(-1), a = L[0], days = p ? (Date.parse(p.d) - Date.parse(a.d)) / 864e5 : 0, add = p ? p.at - a.at : 0, per = days >= 14 && add > 0 ? add / days * 30.4 : 0;
   if (!p) return `<button class="poprow" id="pop"><span>Pop report</span><b>Add</b></button>`;
   const pace = per ? per >= .75 ? per < 1.25 ? 'about one a month' : `about ${+per.toFixed(1)} a month` : `about one every ${Math.max(2, Math.round(1 / per))} months` : '';
-  return `<div class="paper pop"><h3>Pop report</h3>${p && psaPop(c).length ? popAll(c) + popFacts(c) : p ? `<div class="paid"><div><small>${esc(c.co)} ${esc(c.grade)}</small><b>${whole(p.at)}</b></div><div><small>Graded higher</small><b>${p.up == null ? '' : p.up ? whole(p.up) : 'None'}</b></div><div><small>All grades</small><b>${p.all == null ? '' : whole(p.all)}</b></div></div>${days ? `${popGraph(L)}<p class="mute">${add > 0 ? `${whole(add)} added since ${day(a.d)}${pace ? ', ' + pace : ''}.` : add < 0 ? `${whole(-add)} fewer than on ${day(a.d)}.` : `No new ones since ${day(a.d)}.`}</p>` : `<p class="mute">Checked ${day(p.d)}. ${psaPop(c).length ? '' : 'The graph starts with your next check.'}</p>`}` : `<p class="mute">See how many ${esc(c.co)} ${esc(c.grade)} copies exist, and how often new ones get added.</p>`}${psaPop(c).length ? '' : `<button class="btn dk" id="pop">${p ? 'Update pop' : 'Add pop'}</button>`}</div>`.replace(/<div><small>[^<]*<\/small><b><\/b><\/div>/g, '');
+  return `<div class="paper pop"><h3>Pop report</h3>${p && psaPop(c).length ? popAll(c) + popFacts(c) + popNew(c) : p ? `<div class="paid"><div><small>${esc(c.co)} ${esc(c.grade)}</small><b>${whole(p.at)}</b></div><div><small>Graded higher</small><b>${p.up == null ? '' : p.up ? whole(p.up) : 'None'}</b></div><div><small>All grades</small><b>${p.all == null ? '' : whole(p.all)}</b></div></div>${days ? `${add ? popGraph(L) : ''}<p class="mute">${add > 0 ? `${whole(add)} added since ${day(a.d)}${pace ? ', ' + pace : ''}.` : add < 0 ? `${whole(-add)} fewer than on ${day(a.d)}.` : `No new ones since ${day(a.d)}.`}</p>` : `<p class="mute">Checked ${day(p.d)}. ${psaPop(c).length ? '' : 'The graph starts with your next check.'}</p>`}` : `<p class="mute">See how many ${esc(c.co)} ${esc(c.grade)} copies exist, and how often new ones get added.</p>`}${psaPop(c).length ? '' : `<button class="btn dk" id="pop">${p ? 'Update pop' : 'Add pop'}</button>`}</div>`.replace(/<div><small>[^<]*<\/small><b><\/b><\/div>/g, '');
 }
 const popKin = c => [c, ...twins(c).filter(x => x.id !== c.id && x.co === c.co && String(x.grade) === String(c.grade) && x.ed === c.ed)];
 function popEdit(id) {
@@ -243,6 +248,3 @@ const picCache = new Map(); // an uploaded photo as an Image, or null when it ca
 const viaWsrv = u => 'https://wsrv.nl/?url=' + encodeURIComponent(u.replace(/^https:\/\//, '')) + '&w=760&output=jpg';
 const drawable = u => { if (u.startsWith('data:')) return [u]; const big = u.startsWith(PCPICS), L = big ? [u, u.replace('/1600.jpg', '/240.jpg')] : [u]; return big ? [...L.map(viaWsrv), ...L] : [u, viaWsrv(u)] };
 const loadPic = ph => { const u = ph?.url; if (!okPic(u)) return Promise.resolve(null); if (!picCache.has(u)) picCache.set(u, (async () => { for (const s of new Set(drawable(u))) { const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.src = s; try { await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 12000))]); return im } catch {} } setTimeout(() => picCache.delete(u), 30000); return null })()); return picCache.get(u) };
-const loadTurned = async c => { const ph = photoOf(c), im = await loadPic(ph); return im && ph.k !== 'slab' ? turned(im, quarter(im.naturalWidth, im.naturalHeight, c.turn)) : im };
-// draws the part of a photo that its card shows into a box
-function drawPhoto(x, im, ph, X, Y, W, H) { const [px, py, z] = spot(ph), k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.save(); x.beginPath(); x.roundRect(X, Y, W, H, W * .02); x.clip(); x.drawImage(im, X + (W - w) * px / 100, Y + (H - h) * py / 100, w, h); x.restore() }
