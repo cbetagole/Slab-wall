@@ -311,6 +311,11 @@ function saleFits(c, title) {
   const t = ' ' + norm(title) + ' ', flat = t.replace(/#/g, ' ').replace(/\s+/g, ' '), g = gradeOf(title), set = String(c.set || ''), no = String(c.no || ''), ed = c.ed || '', kind = saleKind(c), coded = /^(?=.*[A-Z])[A-Z0-9]{2,6}$/.test(set);
   if (c.co === 'Raw' ? /\b(psa|bgs|cgc|sgc|beckett)\b/.test(flat) : !g || g.co !== c.co || String(g.grade) !== String(c.grade)) return false;
   if (/\b(proxy|orica|custom|replica|fake|reprint|lot|bundle|you pick|choose|complete set|full set|empty|read)\b/.test(flat) || /\b(auto|autograph|autographed|signed)\b/.test(flat) && !/auto|sign/i.test(c.note || '')) return false;
+  // other languages are different cards: named in the title, or by codes like LDB-P007, LOB-P003 and G4-01 (the Japanese Game Boy promos)
+  if (/\b(japan(ese)?|portugu[eê]se|portugues|brazil(ian)?|spanish|espanol|french|francais|german|deutsch|italian|italiano|korean|chinese)\b/.test(flat) && !/japan|portug|spanish|french|german|italian|korean|chinese/i.test(ed + (c.note || ''))) return false;
+  if (set === 'LOB' && !/Asian|European/.test(ed) && (/\bl[a-z]{2}[\s-]*[pfgiskjde][o\d]{2,3}\b/i.test(title) || /\bldd\b/i.test(title)) || set === 'GBI' && /\bg[34][\s-]*0?\d\b/i.test(title)) return false;
+  if (set === 'JMP' && /ultimate edition/.test(flat)) return false; // PSA counts the 2006 printing separately
+  if ((flat.match(/\b(psa|bgs|cgc|sgc) ?\d/g) || []).length > 1 && /[&+]|\band\b/i.test(title)) return false; // two slabs in one listing
   if (/25th|anniversary|quarter century/.test(flat) && !/25th|anniversary/i.test(set + c.name)) return false;
   if (!norm(plainName(c)).replace(/#/g, '').split(' ').every(w => flat.includes(' ' + w + ' ') || flat.replace(/ /g, '').includes(w) && w.length > 4)) return false;
   const e = edOf(title), first = /\b(1st|first ed)/.test(flat);
