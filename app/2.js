@@ -34,10 +34,11 @@ function popAll(c) {
 function popFacts(c) {
   const N = window.COUNTS?.[saleKey(c)], u = N?.u, pop = psaPop(c).at(-1).at, V = window.LIVE?.[saleKey(c)], on = V && Date.now() - new Date(V.at) < 864e5 ? V : null, g = `${c.co} ${c.grade}`;
   const row = (t, v, more = '') => `<li><span>${t}</span><b${v == null ? ' class="no"' : ''}>${v ?? 'Not counted yet'}</b><em>${more}</em></li>`;
+  const pct = n => { const k = n / pop * 100; return !pop ? '' : n && k < 1 ? '&lt;1%' : Math.round(k) + '%' }; // share of all the copies in his grade
   // the pop, less every different cert number that has sold; a minimum when some sales can't be tied to a cert
-  const still = (t, x) => { if (!x) return row(t); const n = Math.max(0, pop - x[0] - x[1]); return x[1] && !n ? row(t, 'Can’t tell') : row(t, (x[1] ? '<i>at least </i>' : '') + whole(n), pop ? Math.round(n / pop * 100) + '%' : '') };
+  const still = (t, x) => { if (!x) return row(t); const n = Math.max(0, pop - x[0] - x[1]); return x[1] && !n ? row(t, 'Can’t tell') : row(t, (x[1] ? '<i>at least </i>' : '') + whole(n), pct(n)) };
   const L = on?.low, ship = L ? L[1] == null ? 'plus shipping' : +L[1] ? `plus ${usd(+L[1], 1)} shipping` : 'free shipping' : '';
-  return `<h4>${esc(g)} copies</h4><ul class="fx">${still('Never sold', u?.ever)}${still('Not sold in 2 years', u?.two)}${['12 months', '2 years', '5 years'].map((t, i) => row('Sold in the last ' + t, N ? whole(N.n[i]) : null)).join('')}${row('On sale right now', on ? whole(on.n) : null)}${!money() ? '' : L ? `<li><a href="https://www.ebay.com/itm/${esc(L[3])}" target="_blank" rel="noopener"><span>Lowest price right now<small>${ship}</small></span><b>${usd(+L[0], 1)}</b></a></li>` : row('Lowest price right now', on ? 'None' : null)}</ul>`;
+  return `<h4><span>${esc(g)} copies</span><b>${whole(pop)}</b></h4><ul class="fx">${still('Never sold', u?.ever)}${still('Not sold in 2 years', u?.two)}${['12 months', '2 years', '5 years'].map((t, i) => row('Sold in the last ' + t, N ? whole(N.n[i]) : null, N ? pct(N.n[i]) : '')).join('')}${row('On sale right now', on ? whole(on.n) : null, on ? pct(on.n) : '')}${!money() ? '' : L ? `<li><a href="https://www.ebay.com/itm/${esc(L[3])}" target="_blank" rel="noopener"><span>Lowest price right now<small>${ship}</small></span><b>${usd(+L[0], 1)}</b></a></li>` : row('Lowest price right now', on ? 'None' : null)}</ul>`;
 }
 function popPanel(c) {
   if (c.co === 'Raw' || c.sold) return ''; const L = popOf(c), p = L.at(-1), a = L[0], days = p ? (Date.parse(p.d) - Date.parse(a.d)) / 864e5 : 0, add = p ? p.at - a.at : 0, per = days >= 14 && add > 0 ? add / days * 30.4 : 0;
@@ -245,4 +246,3 @@ const loadPic = ph => { const u = ph?.url; if (!okPic(u)) return Promise.resolve
 const loadTurned = async c => { const ph = photoOf(c), im = await loadPic(ph); return im && ph.k !== 'slab' ? turned(im, quarter(im.naturalWidth, im.naturalHeight, c.turn)) : im };
 // draws the part of a photo that its card shows into a box
 function drawPhoto(x, im, ph, X, Y, W, H) { const [px, py, z] = spot(ph), k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.save(); x.beginPath(); x.roundRect(X, Y, W, H, W * .02); x.clip(); x.drawImage(im, X + (W - w) * px / 100, Y + (H - h) * py / 100, w, h); x.restore() }
-const toJpeg = (cv, q = .85) => new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error('blank')), 'image/jpeg', q) } catch (e) { no(e) } });

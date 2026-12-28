@@ -1,3 +1,4 @@
+const toJpeg = (cv, q = .85) => new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error('blank')), 'image/jpeg', q) } catch (e) { no(e) } });
 async function saveFile(filename, data) { if (!cap.dl) return toast('Files can’t be saved here right now.'), false; try { await cap.dl.save({ filename, data }); return true } catch (e) { toast({ declined: 'Not saved.', host_unavailable: 'This app can’t save files. Open Slab Wall in a browser to save it.', rate_limited: 'Wait a moment, then try again.' }[e?.code] || 'That didn’t save. Try again.'); return false } }
 function record() {
   const H = held(), W = walls().filter(w => idsOf(w).length), nc = H.filter(c => c.co !== 'Raw' && !c.cert).length, np = H.filter(c => !c.photo || c.photo.stock).length;
