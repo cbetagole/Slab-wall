@@ -3,13 +3,13 @@
 // Most cards take one CompSniper search and busy ones two or three. The key comes from the repository secret COMPSNIPER_KEY and is never printed or saved.
 import fs from 'node:fs';
 const here = f => new URL(f, import.meta.url), read = f => JSON.parse(fs.readFileSync(here(f), 'utf8')), API = process.env.API || 'https://api.compsniper.com/v1/psa/card', KEY = (process.env.COMPSNIPER_KEY || '').trim();
-const MOST = 78, OLD = 85 * 864e5, WAIT = +(process.env.WAIT ?? 2500);
+const MOST = 130, OLD = 85 * 864e5, WAIT = +(process.env.WAIT ?? 2500);
 if (!KEY) { console.log('No COMPSNIPER_KEY secret yet, so nothing was looked up.'); process.exit(0) }
 const cards = read('cards.json'), all = read('counts.json'), rows = read('sales.json'), now = new Date(), today = now.toISOString().slice(0, 10);
 const ago = m => { const d = new Date(now); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10) };
 let used = 0, left = null; class Stop extends Error {}
 async function ask(c, months) {
-  if (used >= MOST || left != null && +left <= 6) throw new Stop('The last few searches are kept for the pop report.'); await new Promise(k => setTimeout(k, WAIT));
+  if (used >= MOST || +left > 0 && +left <= 6) /* 0 with answers still coming means bought credits are in use */ throw new Stop('The last few searches are kept for the pop report.'); await new Promise(k => setTimeout(k, WAIT));
   const r = await fetch(`${API}?${new URLSearchParams({ specId: c.spec, grade: c.grade, timeRange: months, count: 50 })}`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(90000) }), b = await r.json().catch(() => null);
   if (r.status === 402 || r.status === 429) throw new Stop(`No searches left for now. More on ${b?.reset_at || b?.error?.reset_at || b?.details?.reset_at || 'an unknown date'}.`);
   if (r.status === 401 || r.status === 403) { process.exitCode = 1; throw new Stop('CompSniper didn’t accept the key. Check the COMPSNIPER_KEY secret.') }
