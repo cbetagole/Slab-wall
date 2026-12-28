@@ -1,3 +1,10 @@
+  if (keepY != null && $('vlist')) { if (stuck) { $('vlist').classList.add('stuck'); $('vlrows').classList.add('hold') } scrollTo(0, keepY) }
+};
+// a change that arrives while you're typing in the search box
+function vlLive() { const A = all(), H = held(); if (prefs.v !== 'value' || dlg.open || document.activeElement?.id !== 'vlq' || !H.length || !vch) return; facts = null; vlCards = H; vlX = { ...vlX, today: iso(), wall: onWalls(), dup: dupIds(H) }; vlDraw(); vch.set(valueHistory(A, iso())); why(A) }
+// a backup is one file with your cards, walls, sets and saved sales
+async function backUp() { const D = Dx(), t = JSON.stringify({ slabwall: 1, made: iso(), ...Object.fromEntries(['cards', 'walls', 'sets', 'sales'].map(k => [k, Object.values(D[k] || {})])) }); await saveFile('slab-wall-backup-' + iso() + '.json', new Blob([t], { type: 'application/json' })) }
+function restore() {
   sheet(head('Restore a backup') + `<p class="mute">Cards in the file replace the same cards here. Nothing else is removed.</p><label class="btn" style="color:#131415">Choose the file<input id="bf" type="file" accept=".json,application/json" hidden></label><p id="bm" role="status" hidden></p>`);
   on('bf', async e => { const f = e.target.files[0]; if (f && !loadBackup(await f.text())) { const m = $('bm'); m.hidden = false; m.textContent = 'That isn’t a Slab Wall backup.' } }, 'onchange');
 }

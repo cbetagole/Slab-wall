@@ -1,3 +1,11 @@
+      pics.forEach(p => URL.revokeObjectURL(p.url)); drafts.delete('certs'); close(); render(); undo(`${pl(old.length, 'cert number')} saved.${bad ? ` ${pl(bad, 'photo')} didn’t upload.` : ''}`, () => old.forEach(c => Store.put('cards', c))) });
+  }; draw();
+}
+// ---------- pictures for sharing and for the record ----------
+const picCache = new Map(); // an uploaded photo as an Image, or null when it can't be loaded
+// Pictures are drawn into the 3D views and videos. PriceCharting's server only lets a page show its pictures, so those come by way of wsrv.nl, a free image service.
+const viaWsrv = u => 'https://wsrv.nl/?url=' + encodeURIComponent(u.replace(/^https:\/\//, '')) + '&w=760&output=jpg';
+const drawable = u => { if (u.startsWith('data:')) return [u]; const big = u.startsWith(PCPICS), L = big ? [u, u.replace('/1600.jpg', '/240.jpg')] : [u]; return big ? [...L.map(viaWsrv), ...L] : [u, viaWsrv(u)] };
 const loadPic = ph => { const u = ph?.url; if (!okPic(u)) return Promise.resolve(null); if (!picCache.has(u)) picCache.set(u, (async () => { for (const s of new Set(drawable(u))) { const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.src = s; try { await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 12000))]); return im } catch {} } setTimeout(() => picCache.delete(u), 30000); return null })()); return picCache.get(u) };
 const loadTurned = async c => { const ph = photoOf(c), im = await loadPic(ph); return im && ph.k !== 'slab' ? turned(im, quarter(im.naturalWidth, im.naturalHeight, c.turn)) : im };
 // draws the part of a photo that its card shows into a box
@@ -260,10 +268,3 @@ V.value = () => {
   if (H.length) { vlStart(H, { wall: onWalls(), rarity: c => info(c).rl || '', setName: c => c.set === 'LOB' ? LOBSET.name : c.set ? setName(c) : '' }) }
   vch = valueChart($('vch'), valueHistory(A, iso()), { range: vrange, growth: (a, b, P) => growth(all(), a, b, iso(), P), onRange: k => { vrange = k; why(A) } }); why(A);
   M.querySelectorAll('.vrows > li > [data-c]').forEach(b => { if (!b.closest('#vlrows')) b.onclick = () => detail(b.dataset.c) }); on('nwc', () => edit()); on('ex', exportCsv); on('im', importer); on('bk', backUp); on('rs', restore); on('rec', record); on('ctb', certs); on('gp', sources);
-  if (keepY != null && $('vlist')) { if (stuck) { $('vlist').classList.add('stuck'); $('vlrows').classList.add('hold') } scrollTo(0, keepY) }
-};
-// a change that arrives while you're typing in the search box
-function vlLive() { const A = all(), H = held(); if (prefs.v !== 'value' || dlg.open || document.activeElement?.id !== 'vlq' || !H.length || !vch) return; facts = null; vlCards = H; vlX = { ...vlX, today: iso(), wall: onWalls(), dup: dupIds(H) }; vlDraw(); vch.set(valueHistory(A, iso())); why(A) }
-// a backup is one file with your cards, walls, sets and saved sales
-async function backUp() { const D = Dx(), t = JSON.stringify({ slabwall: 1, made: iso(), ...Object.fromEntries(['cards', 'walls', 'sets', 'sales'].map(k => [k, Object.values(D[k] || {})])) }); await saveFile('slab-wall-backup-' + iso() + '.json', new Blob([t], { type: 'application/json' })) }
-function restore() {

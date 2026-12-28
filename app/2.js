@@ -37,6 +37,9 @@ function popNew(c) {
   const L = psaPop(c), N = L.map((p, i) => [p.d, i ? p.at - L[i - 1].at : 0]).filter(x => x[1]).reverse(); if (!N.length) return '';
   return `<h4><span>New ${esc(c.co)} ${esc(c.grade)}s</span></h4>${popGraph(L)}<ul class="fx">${N.slice(0, 6).map(([d, n]) => `<li><span>${esc(day(d))}</span><b>${n > 0 ? '+' : '−'}${whole(Math.abs(n))}</b><em></em></li>`).join('')}</ul>`;
 }
+// the eBay search for this card, on sale now, cheapest first, with eBay's own filters for the grading company and grade
+const GRADER = { PSA: 'Professional Sports Authenticator (PSA)' }, twice = s => encodeURIComponent(encodeURIComponent(s));
+const saleUrl = c => { const cat = /baseball|topps|bowman|fleer|donruss|panini/i.test(c.set || '') ? 261328 : 183454, w = c.set === 'LOB' && !/#\d|blue-eyes|exodia/i.test(c.name) ? soldQuery(c).replace(/\(LOB-\d+,LOB\d+\)/, x => `(LOB,${x.slice(9, -1)},legend)`) : soldQuery(c), u = 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(w); return u + `&_sacat=${cat}&_dcat=${cat}` + (c.co !== 'Raw' && c.grade ? `&Graded=Yes&Grade=${encodeURIComponent(c.grade)}` + (GRADER[c.co] ? `&${twice('Professional Grader')}=${twice(GRADER[c.co])}` : '') : '') + '&_sop=15' };
 function popFacts(c) {
   const N = window.COUNTS?.[saleKey(c)], u = N?.u, pop = psaPop(c).at(-1).at, V = window.LIVE?.[saleKey(c)], on = V && Date.now() - new Date(V.at) < 864e5 ? V : null, g = `${c.co} ${c.grade}`;
   const row = (t, v, more = '') => `<li><span>${t}</span><b${v == null ? ' class="no"' : ''}>${v ?? 'Not counted yet'}</b><em>${more}</em></li>`;
@@ -44,7 +47,7 @@ function popFacts(c) {
   // the pop, less every different cert number that has sold; a minimum when some sales can't be tied to a cert
   const still = (t, x) => { if (!x) return row(t); const n = Math.max(0, pop - x[0] - x[1]); return x[1] && !n ? row(t, 'Can’t tell') : row(t, (x[1] ? '<i>at least </i>' : '') + whole(n), pct(n)) };
   const L = on?.low, ship = L ? L[1] == null ? 'plus shipping' : +L[1] ? `plus ${usd(+L[1], 1)} shipping` : 'free shipping' : '';
-  return `<h4><span>${esc(g)} copies</span><b>${whole(pop)}</b></h4><ul class="fx">${still('Never sold', u?.ever)}${still('Not sold in 2 years', u?.two)}${['12 months', '2 years', '5 years'].map((t, i) => row('Sold in the last ' + t, N ? whole(N.n[i]) : null, N ? pct(N.n[i]) : '')).join('')}${row('On sale right now', on ? whole(on.n) : null, on ? pct(on.n) : '')}${!money() ? '' : L ? `<li><a href="https://www.ebay.com/itm/${esc(L[3])}" target="_blank" rel="noopener"><span>Lowest price right now<small>${ship}</small></span><b>${usd(+L[0], 1)}</b></a></li>` : row('Lowest price right now', on ? 'None' : null)}</ul>`;
+  return `<h4><span>${esc(g)} copies</span><b>${whole(pop)}</b></h4><ul class="fx">${still('Never sold', u?.ever)}${still('Not sold in 2 years', u?.two)}${['12 months', '2 years', '5 years'].map((t, i) => row('Sold in the last ' + t, N ? whole(N.n[i]) : null, N ? pct(N.n[i]) : '')).join('')}${on ? `<li><a class="g" href="${esc(saleUrl(c))}" target="_blank" rel="noopener"><span>On sale right now</span><b>${whole(on.n)}</b><em>${pct(on.n)}</em></a></li>` : row('On sale right now')}${!money() ? '' : L ? `<li><a href="https://www.ebay.com/itm/${esc(L[3])}" target="_blank" rel="noopener"><span>Lowest price right now<small>${ship}</small></span><b>${usd(+L[0], 1)}</b></a></li>` : row('Lowest price right now', on ? 'None' : null)}</ul>`;
 }
 function popPanel(c) {
   if (c.co === 'Raw' || c.sold) return ''; const L = popOf(c), p = L.at(-1), a = L[0], days = p ? (Date.parse(p.d) - Date.parse(a.d)) / 864e5 : 0, add = p ? p.at - a.at : 0, per = days >= 14 && add > 0 ? add / days * 30.4 : 0;
@@ -240,11 +243,3 @@ function certs() {
       for (const [id, v] of T) { const c = get(id), n = v.replace(/[\s-]/g, ''); if (!/^[0-9A-Za-z]{4,14}$/.test(n)) return toast(`“${v}” doesn’t look like a cert number.`); if (seen.has(c.co + n)) return toast(`Cert ${n} is already on ${seen.get(c.co + n)}.`); seen.set(c.co + n, c.name); draft.set(id, n) }
       const ph = $('cp')?.checked, b = $('ok'); b.disabled = true; let k = 0, bad = 0;
       for (const [id] of T) { const c = get(id); if (!c) continue; old.push(c); const x = { ...c, cert: draft.get(id) }, p = pics.get(id); b.textContent = `Saving ${++k} of ${T.length}`; if (ph && p?.whole && (!c.photo || c.photo.stock)) try { const u = await cap.assets.upload(p.blob); x.photo = { id: u.id, k: 'slab', z: 1, px: 50, py: 50 } } catch { bad++ } Store.put('cards', x) }
-      pics.forEach(p => URL.revokeObjectURL(p.url)); drafts.delete('certs'); close(); render(); undo(`${pl(old.length, 'cert number')} saved.${bad ? ` ${pl(bad, 'photo')} didn’t upload.` : ''}`, () => old.forEach(c => Store.put('cards', c))) });
-  }; draw();
-}
-// ---------- pictures for sharing and for the record ----------
-const picCache = new Map(); // an uploaded photo as an Image, or null when it can't be loaded
-// Pictures are drawn into the 3D views and videos. PriceCharting's server only lets a page show its pictures, so those come by way of wsrv.nl, a free image service.
-const viaWsrv = u => 'https://wsrv.nl/?url=' + encodeURIComponent(u.replace(/^https:\/\//, '')) + '&w=760&output=jpg';
-const drawable = u => { if (u.startsWith('data:')) return [u]; const big = u.startsWith(PCPICS), L = big ? [u, u.replace('/1600.jpg', '/240.jpg')] : [u]; return big ? [...L.map(viaWsrv), ...L] : [u, viaWsrv(u)] };
