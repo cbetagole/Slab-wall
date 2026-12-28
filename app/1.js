@@ -65,7 +65,10 @@ const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% $
 // one of however many the grader has given this grade, such as 1/77; nothing for a card he doesn't own or without a count
 const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? '1/' + whole(n) : '' };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
-const hashOf = c => window.PICTURES?.[c.pc] || (c.set && c.no && window.PICTURES?.[c.set + '-' + c.no]) || ''; // by PriceCharting id, or by printed number
+// Metal Raiders and Magic Ruler (later sold as Spell Ruler) keep one picture per card for every printing: 000, EN000 and E000 look alike
+const OLDSET = { MRD: 'MRD', 'METAL RAIDERS': 'MRD', MRL: 'MRL', 'MAGIC RULER': 'MRL', SRL: 'MRL', 'SPELL RULER': 'MRL' };
+const picNo = c => { const s = OLDSET[String(c.set).toUpperCase()], m = s && /^(E|EN)?0*(\d{1,3})$/i.exec(c.no); return !m || s === 'MRL' && /^E$/i.test(m[1] || '') && +m[2] > 102 ? c.set + '-' + c.no : s + '-' + m[2].padStart(3, '0') }; // the European Spell Ruler has other cards from 103 on
+const hashOf = c => window.PICTURES?.[c.pc] || (c.set && c.no && window.PICTURES?.[picNo(c)]) || ''; // by PriceCharting id, or by printed number
 const photoOf = c => c.photo && okPic(c.photo.url) ? c.photo : hashOf(c) ? { url: PCPICS + hashOf(c) + '/1600.jpg', k: 'card', z: 1, px: 50, py: 50 } : null;
 // some pictures only come in the small size; if neither loads, the plain card shows
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.slab')) return; if (/\/1600\.jpg$/.test(i.src)) i.src = i.src.replace('/1600.jpg', '/240.jpg'); else i.style.visibility = 'hidden' }, true);
@@ -360,6 +363,3 @@ function tilt() {
   const up = e => { sp.classList.remove('drag'); if (dn && moved <= 5 && e.type === 'pointerup') { flip += 180; set('--fl', flip + 'deg') } dn = null; set('--rx', '0deg'); set('--ry', '0deg') }; st.onpointerup = up; st.onpointercancel = up; st.onpointerleave = e => { if (!dn) up(e) };
 }
 function value(id) {
-  const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
-  // what's typed into the guide boxes, kept beside the card
-  const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };

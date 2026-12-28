@@ -47,7 +47,7 @@ def picture(path, number=None):
 def paths(number, console, name):
     """A page's address is made from the card's name; signs are written in more than one way."""
     flat = lambda s: re.sub(r"-+", "-", re.sub(r"[\s#.,:!?/]+", "-", s.lower())).strip("-")
-    names = dict.fromkeys([flat(name), flat(name.replace("'", "")), flat(name.replace("&", "")), flat(name.replace(" #", " #"))])
+    names = dict.fromkeys([flat(name), flat(name.replace("'", "")), flat(name.replace("&", "")), flat(re.sub(r"\s*#\d+$", "", name))])  # some drop the number: "Jinzo #7" is at jinzo-1st-edition-mrd-035
     tail = number.lower()
     ends = ["1st-edition-" + tail, tail] if number[:3] in ("LOB", "MRD", "MRL") else [tail]
     return [f"{console}/{n}-{e}" for e in ends for n in names]
