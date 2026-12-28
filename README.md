@@ -6,5 +6,6 @@ A graded card collection on lit glass walls. It runs in the browser, with no ser
 - `sales/sales.json` holds past eBay sales for the cards in `sales/cards.json`. The **Find sales** action looks them up with [CompSniper](https://compsniper.com), using a key kept in the repository secret `COMPSNIPER_KEY`.
 - `pop/pop.json` holds PSA's population counts, one dated reading a month. The **Find pop** action reads each set in `pop/sets.json` with one CompSniper search.
 - `counts/counts.json` holds how many times each card sold in 12 months, 2 years and 5 years, from PSA's records by way of CompSniper. The **Count sales** action fills it in, a few cards at a time as searches allow.
+- `live/live.json` holds each card's lowest Buy It Now price on eBay. The **Find lowest prices** action refreshes it every three hours once the repository has the secrets `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
 - `pictures/pictures.json` holds PriceCharting's picture addresses by card id. The **Find pictures** action fills in any id from `pictures/ids.txt` and any card from `pictures/cards.txt` that is missing.
 - The card lists come from [Yugipedia](https://yugipedia.com) (CC BY-SA 4.0) by way of YAML Yugi, and [TCGdex](https://tcgdex.dev) (MIT).

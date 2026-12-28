@@ -310,9 +310,12 @@ function salesPanel(c, open) {
   const box = $('sls'), S = !Store.demo && window.SALES?.[saleKey(c)]; if (!box || !S) return; const g = salesValue(S);
   const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[0] >= twoYears() && +x[1] > 0);
   const row = x => { const t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${+x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(+x[1])}</strong>`; return `<li>${/^\d+$/.test(x[3]) ? `<a href="https://www.ebay.com/itm/${x[3]}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
+  // the lowest Buy It Now price, from live/live.json; a price more than a day old is no longer "now", so it isn't shown
+  const V = window.LIVE?.[saleKey(c)], age = V ? (Date.now() - new Date(V.at)) / 36e5 : 99, ago = age < 1 ? 'Just checked' : `${Math.floor(age)} hour${age < 2 ? '' : 's'} ago`;
+  const low = age < 24 ? `<div class="paper pop sls"><div class="row"><h3>Lowest on eBay now</h3><small class="mute">${ago}</small></div>${V.low ? `<div class="sv"><b>${usd(+V.low[0], 1)}</b><small>${V.low[1] == null ? 'plus shipping' : +V.low[1] ? `plus ${usd(+V.low[1], 1)} shipping` : 'free shipping'}, Buy It Now</small></div><ul><li><a href="https://www.ebay.com/itm/${esc(V.low[3])}" target="_blank" rel="noopener"><span><small>${esc(V.low[2])}</small></span></a></li></ul>` : '<p class="mute">No matching Buy It Now listing.</p>'}</div>` : '';
   const draw = () => {
     if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>eBay sales</span><b>Show</b></button>'; return on('slo', () => { open = true; draw() }) }
-    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${L.length ? `<ul>${L.map(row).join('')}</ul>` : '<p class="mute">No matching sales in the last 2 years.</p>'}</div>`;
+    box.innerHTML = `${low}<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${L.length ? `<ul>${L.map(row).join('')}</ul>` : '<p class="mute">No matching sales in the last 2 years.</p>'}</div>`;
   }; draw();
 }
 try { localStorage.removeItem('slabwall.sniper') } catch {} // the key box is gone, so is any key it kept
@@ -360,5 +363,3 @@ function tilt() {
 function value(id) {
   const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
   // what's typed into the guide boxes, kept beside the card
-  const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };
-  const save = (v, s) => { const vals = (c.vals || []).filter(x => x.d !== iso()); vals.push({ d: iso(), v, s: s || '' }); Store.put('cards', { ...typed(), vals }); render(); detail(id); toast('Value updated.') };
