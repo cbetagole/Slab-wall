@@ -39,6 +39,12 @@ function soldPanel(c) {
   const n = !Store.demo && !c.sold && c.co === 'PSA' && window.COUNTS?.[saleKey(c)]; if (!n) return '';
   return `<div class="paper pop"><h3>Number of sales</h3><div class="paid">${['12 months', '2 years', '5 years'].map((t, i) => `<div><small>${t}</small><b>${whole(n.n[i])}</b></div>`).join('')}</div><p class="mute">${esc(c.co)} ${esc(c.grade)} copies. Checked ${esc(day(n.at))}.</p></div>`;
 }
+// slabs in his grade with no recorded sale: the pop, less every different cert number that has sold. When some sales can't be tied to a cert, it's a minimum.
+function stillPanel(c) {
+  const u = !Store.demo && !c.sold && c.co === 'PSA' && window.COUNTS?.[saleKey(c)]?.u, pop = u && psaPop(c).at(-1)?.at; if (!pop) return '';
+  const row = (t, [k, more]) => { const n = Math.max(0, pop - k - more); return `<div><small>${t}</small><b>${more && n ? '<i>at least </i>' : ''}${whole(n)}</b><small>${more && !n ? 'can’t tell' : `of ${whole(pop)}, ${Math.round(n / pop * 100)}%`}</small></div>` };
+  return `<div class="paper pop"><h3>Slabs with no sale</h3><div class="paid still">${row('Ever', u.ever)}${row('In 12 months', u.year)}</div><p class="mute">${esc(c.co)} ${esc(c.grade)} copies, public sales only. Checked ${esc(day(u.at))}.</p></div>`;
+}
 function popPanel(c) {
   if (c.co === 'Raw' || c.sold) return ''; const L = popOf(c), p = L.at(-1), a = L[0], days = p ? (Date.parse(p.d) - Date.parse(a.d)) / 864e5 : 0, add = p ? p.at - a.at : 0, per = days >= 14 && add > 0 ? add / days * 30.4 : 0;
   if (!p) return `<button class="poprow" id="pop"><span>Pop report</span><b>Add</b></button>`;
@@ -244,5 +250,3 @@ const drawable = u => { if (u.startsWith('data:')) return [u]; const big = u.sta
 const loadPic = ph => { const u = ph?.url; if (!okPic(u)) return Promise.resolve(null); if (!picCache.has(u)) picCache.set(u, (async () => { for (const s of new Set(drawable(u))) { const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.src = s; try { await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 12000))]); return im } catch {} } setTimeout(() => picCache.delete(u), 30000); return null })()); return picCache.get(u) };
 const loadTurned = async c => { const ph = photoOf(c), im = await loadPic(ph); return im && ph.k !== 'slab' ? turned(im, quarter(im.naturalWidth, im.naturalHeight, c.turn)) : im };
 // draws the part of a photo that its card shows into a box
-function drawPhoto(x, im, ph, X, Y, W, H) { const [px, py, z] = spot(ph), k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.save(); x.beginPath(); x.roundRect(X, Y, W, H, W * .02); x.clip(); x.drawImage(im, X + (W - w) * px / 100, Y + (H - h) * py / 100, w, h); x.restore() }
-const toJpeg = (cv, q = .85) => new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error('blank')), 'image/jpeg', q) } catch (e) { no(e) } });
