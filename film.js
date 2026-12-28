@@ -164,9 +164,11 @@ async function shoot(film, progress) {
 // ---------- Live wallpaper ----------
 // A Live Photo is a picture and a short movie that share an identifier. To move on the Lock Screen the movie must be HEVC and carry
 // the camera's two hidden tracks. Their layout and values come from LivePaper, Glitter Live and Enliven (MIT, see NOTICES.md).
-const LIVE = { w: 886, h: 1920, pw: 1080, ph: 2340, N: 90 }, HEVC = ['hvc1.1.6.L123.B0', 'hvc1.1.6.L120.B0', 'hvc1.1.6.L150.B0', 'hvc1.1.6.L93.B0'];
-// which stretch of each animation fills the 3 seconds, and the moment, in seconds, that it rests on
-const PART = { turn: [3, 8.4, 2], trace: [.3, 4.5, 2.2], tunnel: [0, 3, 1.5], ripple: [1.6, 5.8, 1.5], deal: [1, 6.1, 2.2], carousel: [0, 3, 1.5], pack: [1.4, 6.2, 2.3], packs: [1.4, 7.9, 2.4] };
+// On waking, an iPhone plays only the 13 frames before the still one (measured on a real phone), slowed down, and refuses clips that move too wildly.
+// So the best moment of each animation runs from frame FROM to frame KEY, with ordinary speed on either side.
+const LIVE = { w: 886, h: 1920, pw: 1080, ph: 2340, N: 90, FROM: 32, KEY: 45 }, HEVC = ['hvc1.1.6.L123.B0', 'hvc1.1.6.L120.B0', 'hvc1.1.6.L150.B0', 'hvc1.1.6.L93.B0'];
+// that moment in each animation, in its own seconds
+const PART = { turn: [5, 7.4], trace: [1.6, 3], tunnel: [1, 2.3], ripple: [2, 3.6], deal: [3, 4.7], carousel: [1, 2.3], pack: [2.75, 4.5], packs: [4.3, 6.5] };
 const SETUP = 'YnBsaXN0MDDTAQIDBAUMXxAhTGl2ZVBob3RvTWV0YWRhdGFTZXR1cERhdGFWZXJzaW9uXVN5c3RlbVZlcnNpb25fEBFGcmFtZXdvcmtWZXJzaW9ucxAB0wYHCAkKC18QE1Byb2R1Y3RCdWlsZFZlcnNpb25bUHJvZHVjdE5hbWVeUHJvZHVjdFZlcnNpb25YMjFBNTI3N2hZaVBob25lIE9TVDE3LjDUDQ4PEBESExRaQ29yZU1vdGlvbl1DTUNhcHR1cmVDb3JlXkgxMElTUFNlcnZpY2VzWUNvcmVNZWRpYVgyODY4LjAuMlc0NDYuNS4zVDIwLjJeMzA0NS42OS4yLjExLjQACAAPADMAQQBVAFcAXgB0AIAAjwCYAKIApwCwALsAyQDYAOIA6wDzAPgAAAAAAAACAQAAAAAAAAAVAAAAAAAAAAAAAAAAAAABBw==', INFO = 'AwAAAL3DbTzjtettgAAAAHuArUJaLWRBCgjLPn/upr156fY/AACAQAQA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAABSXoc+5m5SvxsqasTTeGK/dh7SPd4/jsMT9S85svBEOf8wnb8aF/HtGwcAACBnlu0bBwAAAAAAAAAAAAAAAAAAAAAAAA==';
 const hevcCfg = codec => ({ codec, width: LIVE.w, height: LIVE.h, bitrate: 14e6, framerate: 30, latencyMode: 'realtime', hevc: { format: 'hevc' } });
 let liveCodec; const canLive = async () => { if (liveCodec === undefined) { liveCodec = ''; if (typeof VideoEncoder !== 'undefined') for (const c of HEVC) try { if ((await VideoEncoder.isConfigSupported(hevcCfg(c))).supported) { liveCodec = c; break } } catch {} } return !!liveCodec };
@@ -200,8 +202,8 @@ function zipUp(files) { // stored, not squeezed: both files are already as small
 }
 // scene as for makeFilm. Resolves { name, jpg, mov, zip }, or null if the sheet closed.
 async function liveWallpaper(scene, look, progress) {
-  if (!await canLive()) throw new Error('no HEVC'); const { w, h, pw, ph, N } = LIVE, film = makeFilm(document.createElement('canvas'), { ...scene, lines: [], aspect: w / h, room: .57, drop: .17 }); if (!film) throw new Error('no film');
-  const [from, to, rest] = PART[look === 'pack' && scene.slabs.length > 1 ? 'packs' : look], when = i => from + (to - from) * i / N, key = Math.round(rest * 30), out = []; let hvcc = null, color = null, bad = null, enc = null;
+  if (!await canLive()) throw new Error('no HEVC'); const { w, h, pw, ph, N, FROM, KEY: key } = LIVE, film = makeFilm(document.createElement('canvas'), { ...scene, lines: [], aspect: w / h, room: .57, drop: .17 }); if (!film) throw new Error('no film');
+  const [from, to] = PART[look === 'pack' && scene.slabs.length > 1 ? 'packs' : look], when = i => i < FROM ? Math.max(0, from - (FROM - i) / 30) : i > key ? to + (i - key) / 30 : from + (to - from) * (i - FROM) / (key - FROM), out = []; let hvcc = null, color = null, bad = null, enc = null;
   try {
     film.look(look); film.size(w, h);
     enc = new VideoEncoder({ error: e => bad = e, output: (c, m) => { const b = new Uint8Array(c.byteLength); c.copyTo(b); out.push({ bytes: b, key: c.type === 'key', pts: Math.round(c.timestamp * 30 / 1e6) }); const d = m?.decoderConfig; if (d?.description) { hvcc ||= new Uint8Array(ArrayBuffer.isView(d.description) ? d.description.buffer.slice(d.description.byteOffset, d.description.byteOffset + d.description.byteLength) : d.description.slice(0)); const q = d.colorSpace, k = { bt709: 1, bt470bg: 5, smpte170m: 6, 'iec61966-2-1': 13 }; if (q?.primaries in k && q?.transfer in k && q?.matrix in k) color = [k[q.primaries], k[q.transfer], k[q.matrix]] } } });
