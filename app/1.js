@@ -289,7 +289,7 @@ function detail(id) {
   ${c.sold ? `<p class="mute">Sold ${day(c.sold.date)}.</p>` : ''}${popPanel(c)}${c.sold ? '' : '<div id="sls"></div>'}`);
   nav.bind(); salesPanel(c, money());
   on('off', () => { const old = Dx().walls[here.id] || here; saveWall(withIds(here, idsOf(here).filter(x => x !== id))); close(); render(); undo(`Taken off ${here.name}.`, () => saveWall(old)) });
-  on('gl', e => { const b = e.currentTarget, show = b.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.gr [data-low]').forEach(x => { x.hidden = !show }); b.setAttribute('aria-expanded', show); b.textContent = (show ? 'Hide' : 'Show') + ' PSA 1 to 5' }); on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
+  on('gl', e => { const b = e.currentTarget, show = b.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.gr [data-low]').forEach(x => { x.hidden = !show }); b.setAttribute('aria-expanded', show); b.textContent = show ? 'Show fewer' : 'Show all grades' }); on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
   dressTone($('st')); tilt(); live(c);
 }
 // ---------- past eBay sales of the open card ----------
