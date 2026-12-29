@@ -314,6 +314,7 @@ function saleFits(c, title) {
   // other languages are different cards: named in the title, or by codes like LDB-P007, LOB-P003 and G4-01 (the Japanese Game Boy promos)
   if (/\b(japan(ese)?|portugu[eê]se|portugues|brazil(ian)?|spanish|espanol|french|francais|german|deutsch|italian|italiano|korean|chinese)\b/.test(flat) && !/japan|portug|spanish|french|german|italian|korean|chinese/i.test(ed + (c.note || ''))) return false;
   if (set === 'LOB' && !/Asian|European/.test(ed) && (/\bl[a-z]{2}[\s-]*[pfgiskjde][o\d]{2,3}\b/i.test(title) || /\bldd\b/i.test(title)) || set === 'GBI' && /\bg[34][\s-]*0?\d\b/i.test(title)) return false;
+  if (set === 'LOB' && /\b(?!LOB|PSA)[A-Z]{2,4}-(?:EN)?\d{3}\b/.test(title) || /[&+]\s*raw\b/i.test(title)) return false; // names another card's number, or adds an ungraded copy
   if (set === 'JMP' && /ultimate edition/.test(flat)) return false; // PSA counts the 2006 printing separately
   if ((flat.match(/\b(psa|bgs|cgc|sgc) ?\d/g) || []).length > 1 && /[&+]|\band\b/i.test(title)) return false; // two slabs in one listing
   if (/25th|anniversary|quarter century/.test(flat) && !/25th|anniversary/i.test(set + c.name)) return false;

@@ -1,3 +1,11 @@
+  $('vlc').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = [...$('vlc').children].indexOf(b); 'all' in b.dataset ? all() : vlSet('ug' in b.dataset ? { ...vl, group: false } : vlDrop(vl, b.dataset.k, b.dataset.o)); { const n = $('vlc').children, t = n[Math.min(i, n.length - 1)]; t ? (t.focus({ preventScroll: true }), t.scrollIntoView({ block: 'nearest', inline: 'nearest' })) : $('vlf').focus({ preventScroll: true }) } };
+  $('vlrows').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.c) return detail(d.c); if (d.grp) { vlOpen.has(d.grp) ? vlOpen.delete(d.grp) : vlOpen.add(d.grp); return vlSet(vl, true) } if ('all' in d) return all(); if (d.l) { const st = $('vlrows')._l[d.l].st; q.value = st.q; vlSet(st) } };
+  vlStuck();
+}
+
+let vch = null, vrange = 'All';
+// for a shorter stretch of time: what came from prices and what came from buying or selling
+function why(A) {
   const el = $('why'), f = vch?.from(); const HS = valueHistory(A, iso()), W = HS.filter(p => p.known && (!f || p.d >= f)); if (!f && W.length < 4) return el.hidden = true; const x = f ? explain(A, f, iso()) : { moved: 0, ids: { added: [], sold: [] } }, p0 = f && HS.filter(p => p.d <= f).at(-1), money = v => `<span class="${v < 0 ? 'dn' : 'up'}">${v < 0 ? '−' : '+'}${usd(Math.abs(v))}</span>`, R = [];
   if (p0?.known && Math.abs(x.moved) >= .5 && Math.abs(growth(A, f, iso(), iso(), HS).g - x.moved) >= 1) R.push(['Price changes', money(x.moved)]); if (x.ids.added.length) R.push([`${cardsN(x.ids.added.length)} added`, `<span>${usd(x.added)}</span>`]); if (x.ids.sold.length) R.push([`Profit on ${cardsN(x.ids.sold.length)} sold`, x.kept ? money(x.kept) : '<span>Even</span>']);
   if (W.length > 3) { const hi = W.reduce((a, p) => p.v > a.v ? p : a), lo = W.reduce((a, p) => p.v < a.v ? p : a); if (hi.v - lo.v >= 1) for (const [t, p] of [['High', hi], ['Low', lo]]) R.push([`${t}, ${day(p.d)}`, `<span>${usd(p.v)}</span>`]) }
