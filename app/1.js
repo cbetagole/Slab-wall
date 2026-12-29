@@ -65,8 +65,6 @@ const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% $
 // one of however many the grader has given this grade, such as 1/77; nothing for a card he doesn't own or without a count
 // how many of PSA's copies are yours, counting every copy of the same card, edition and grade; counted once per draw
 let mineN = null; const ownN = c => { if (!mineN) { mineN = {}; for (const x of Object.values(Dx().cards)) if (!x.sold) { const k = saleKey(x); mineN[k] = (mineN[k] || 0) + 1 } setTimeout(() => { mineN = null }) } return mineN[saleKey(c)] || 1 };
-// a gold edge and number for 1st Edition and silver for the rest, like the foil stamp in that corner of the cards
-const goldPop = c => /^1st/.test(c.ed || '');
 const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? whole(Math.min(ownN(c), n)) + '/' + whole(n) : '' };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
 // Metal Raiders and Magic Ruler (later sold as Spell Ruler) keep one picture per card for every printing: 000, EN000 and E000 look alike
@@ -82,7 +80,7 @@ function turned(im, q) { if (!q) return im; const w = im.naturalWidth, h = im.na
 function slab(c, small) {
   const ph = photoOf(c), img = ph ? `<img src="${esc(small ? ph.url.replace('/1600.jpg', '/240.jpg') : ph.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-t="${c.turn ?? ''}" draggable="false" style="${fitCss(ph)}">` : ''; if (ph?.k === 'slab') return `<div class="slab">${img}</div>`;
   const own = c.label == null ? '' : ` data-l="${esc(c.label)}"`, vars = c.label == null ? '' : Object.entries(labelVars(c.label, DARK)).map(([k, v]) => `;${k}:${v}`).join('');
-  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}${popOne(c) ? `<i class="p1${goldPop(c) ? ' au' : ''}">${popOne(c)}</i>` : ''}</div></div></div></div>`;
+  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}</div>${popOne(c) ? `<div class="pn"><i class="p1">${popOne(c)}</i></div>` : ''}</div></div></div>`;
 }
 // ---------- sheets ----------
 function sheet(html, focus) { clearTimeout(byeT); dlg.classList.remove('bye'); const was = dlg.open; dlg.classList.remove('type', 'tall'); dlg.style.maxHeight = ''; dlg.innerHTML = `<div class="sh">${html}</div>`; dlg.setAttribute('aria-label', dlg.querySelector('h2')?.textContent || 'Details'); if (!was) dlg.showModal(); dlg.scrollTop = 0; dlg.querySelectorAll('[data-x]').forEach(b => b.onclick = close); if (focus) $(focus)?.focus() }
@@ -133,7 +131,7 @@ const light = h => { const [R, G, B] = [1, 3, 5].map(i => { const v = parseInt(h
 const labelVars = (label, back) => { const solid = HEX.test(label || ''), dark = light(solid ? over(label, back) : back); return { '--lb': solid ? label : 'transparent', '--lt': dark ? '#111213' : '#fff', '--lm': dark ? '#111213c4' : '#ffffffc2' } };
 const put = (el, vars) => { for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v) };
 function dress(el, label, back) {
-  const day = light(back); put(el, { ...labelVars(label, back), '--ed': day ? '#1112136b' : '#ffffff80', '--ed2': day ? '#11121326' : '#ffffff24', '--ex': day ? '#2a2f302e' : '#dcebee2b', '--rim': day ? '#1c1f2094' : '#ffffffa6' });
+  const day = light(back); put(el, { ...labelVars(label, back), '--ed': day ? '#1112136b' : '#ffffff80', '--ed2': day ? '#11121326' : '#ffffff24', '--ex': day ? '#2a2f302e' : '#dcebee2b', '--pn': day ? '#111213d9' : '#ffffffd9', '--rim': day ? '#1c1f2094' : '#ffffffa6' });
   el.querySelectorAll('.slab[data-l]').forEach(x => put(x, labelVars(x.dataset.l, back)));
 }
 const DARK = '#18191b', here1 = () => prefs.v === 'wall' ? wall() : null, dressTone = el => { const w = here1(); dress(el, w?.label, toneOf(w)) };
