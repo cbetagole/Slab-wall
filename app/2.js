@@ -1,3 +1,6 @@
+  const up = e => { sp.classList.remove('drag'); if (dn && moved <= 5 && e.type === 'pointerup') { flip += 180; set('--fl', flip + 'deg') } dn = null; set('--rx', '0deg'); set('--ry', '0deg') }; st.onpointerup = up; st.onpointercancel = up; st.onpointerleave = e => { if (!dn) up(e) };
+}
+function value(id) {
   const c = get(id), src = () => Object.keys(GUIDES).find(k => $('v').dataset.k === k), where = { pc: pcUrl(c), psa: c.co === 'PSA' && c.cert ? 'https://www.psacard.com/cert/' + encodeURIComponent(c.cert) : 'https://www.psacard.com/auctionprices', cl: 'https://www.cardladder.com' };
   // what's typed into the guide boxes, kept beside the card
   const typed = () => { const guides = { ...c.guides }; for (const k in GUIDES) { const v = num($('g-' + k).value), o = guideOf(c, k); if (v != null && v !== o?.v) guides[k] = { v, d: iso() }; else if (o) guides[k] = o } return Object.keys(guides).length ? { ...c, guides } : c };
@@ -242,4 +245,3 @@ function certs() {
       const G = groups().map(g => ({ ...g, cards: g.cards.filter(c => c.cert || !draft.get(c.id)) })), D = dealOut(x.out.map(o => ({ ...o.r, grader: ['PSA', 'CGC', 'BGS', 'SGC'].includes(o.r?.grader) ? o.r.grader : '', blob: o.blob })), G); let ok = 0, had = 0; const miss = [];
       for (const d of D) { if (d.had) { had++; continue } if (!d.cert || !d.c) { miss.push([d.r.name || 'one card', d.cert && 'cert ' + d.cert].filter(Boolean).join(', ')); continue } draft.set(d.c.id, d.cert); ok++; pics.set(d.c.id, { blob: d.r.blob, url: URL.createObjectURL(d.r.blob), whole: d.r.whole === true }) }
       note = [`${pl(ok, 'cert number')} read. Check each against its slab.`, had && `${had} already saved.`, miss.length && `Not matched: ${miss.slice(0, 5).join('; ')}.`, x.bad && `${pl(x.bad, 'photo')} couldn’t be read.`, x.stop].filter(Boolean).join(' '); draw() }, 'onchange');
-    on('ok', async () => { keep(); const T = [...draft].filter(([, v]) => v), seen = new Map(all().filter(c => c.cert).map(c => [c.co + c.cert, c.name])), old = []; if (!T.length) return toast('Type or photograph a cert number first.');

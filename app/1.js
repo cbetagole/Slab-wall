@@ -63,7 +63,9 @@ const mark = c => c.no ? String(c.no).split('/')[0] : c.name.split(/\s+/).slice(
 const spot = p => { const z = +p.z || 1, f = (v, old) => Math.max(0, Math.min(100, v ?? (z > 1.01 ? 50 - (+old || 0) * z / (z - 1) : 50))); return [f(p.px, p.x), f(p.py, p.y), z] };
 const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})` };
 // one of however many the grader has given this grade, such as 1/77; nothing for a card he doesn't own or without a count
-const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? '1/' + whole(n) : '' };
+// how many of PSA's copies are yours, counting every copy of the same card, edition and grade; counted once per draw
+let mineN = null; const ownN = c => { if (!mineN) { mineN = {}; for (const x of Object.values(Dx().cards)) if (!x.sold) { const k = saleKey(x); mineN[k] = (mineN[k] || 0) + 1 } setTimeout(() => { mineN = null }) } return mineN[saleKey(c)] || 1 };
+const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? whole(Math.min(ownN(c), n)) + '/' + whole(n) : '' };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
 // Metal Raiders and Magic Ruler (later sold as Spell Ruler) keep one picture per card for every printing: 000, EN000 and E000 look alike
 const OLDSET = { MRD: 'MRD', 'METAL RAIDERS': 'MRD', MRL: 'MRL', 'MAGIC RULER': 'MRL', SRL: 'MRL', 'SPELL RULER': 'MRL' };
@@ -360,6 +362,3 @@ function tilt() {
   const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; set('--ry', x * 58 + 'deg'); set('--rx', -y * 40 + 'deg'); sp.querySelectorAll('.slab').forEach(s => { s.style.setProperty('--fx', 50 + x * 110 + '%'); s.style.setProperty('--fy', 50 + y * 90 + '%'); s.style.setProperty('--gx', 50 + x * 90 + '%'); s.style.setProperty('--gy', 40 + y * 90 + '%') }) };
   st.onpointerdown = e => { dn = [e.clientX, e.clientY]; moved = 0; try { st.setPointerCapture(e.pointerId) } catch {} };
   st.onpointermove = e => { if (dn) moved = Math.max(moved, Math.hypot(e.clientX - dn[0], e.clientY - dn[1])); if (dn && moved > 5 || !dn && e.pointerType === 'mouse') { sp.classList.add('drag'); move(e) } };
-  const up = e => { sp.classList.remove('drag'); if (dn && moved <= 5 && e.type === 'pointerup') { flip += 180; set('--fl', flip + 'deg') } dn = null; set('--rx', '0deg'); set('--ry', '0deg') }; st.onpointerup = up; st.onpointercancel = up; st.onpointerleave = e => { if (!dn) up(e) };
-}
-function value(id) {

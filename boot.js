@@ -3,7 +3,7 @@
   const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text() });
   try {
     const json = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    const [pics, sales, pop, counts, live, ...parts] = await Promise.all([json('pictures/pictures.json'), json('sales/sales.json'), json('pop/pop.json'), json('counts/counts.json'), json('live/live.json'), text('app/1.js?v=665cb1cd'), text('app/2.js?v=665cb1cd'), text('app/3.js?v=665cb1cd'), text('app/4.js?v=665cb1cd')]);
+    const [pics, sales, pop, counts, live, ...parts] = await Promise.all([json('pictures/pictures.json'), json('sales/sales.json'), json('pop/pop.json'), json('counts/counts.json'), json('live/live.json'), text('app/1.js?v=a46b02fc'), text('app/2.js?v=a46b02fc'), text('app/3.js?v=a46b02fc'), text('app/4.js?v=a46b02fc')]);
     window.SALES = sales; window.POP = pop; window.COUNTS = counts; window.LIVE = live;
     window.PICTURES = {}; for (const [id, h] of Object.entries(pics)) if (/^[a-z0-9]{10,80}$/.test(h)) window.PICTURES[id] = h;
     const s = document.createElement('script'); s.textContent = parts.join(''); document.body.append(s);
