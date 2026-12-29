@@ -12,8 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: node psa/try.mjs
         env:
-          EBAY_APP_ID: ${{ secrets.EBAY_APP_ID }}
-          EBAY_CERT_ID: ${{ secrets.EBAY_CERT_ID }}
+          SELLERCOMPS_KEY: ${{ secrets.SELLERCOMPS_KEY }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
