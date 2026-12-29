@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: [counts/cards.json, counts/find.mjs]
   schedule:
-    - cron: '41 10 * * *' # daily, so it picks up when the month's searches come back; only cards not counted in the last 12 weeks
+    - cron: '41 10 * * *' # daily, so it picks up when the month's searches come back; only cards last counted four weeks ago or more
 concurrency: counts
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: node counts/find.mjs
         env:
-          COMPSNIPER_KEY: ${{ secrets.COMPSNIPER_KEY }}
+          SELLERCOMP_KEY: ${{ secrets.SELLERCOMP_KEY }}
       - if: always()
         run: |
           git config user.name "github-actions[bot]"
