@@ -63,9 +63,7 @@ const mark = c => c.no ? String(c.no).split('/')[0] : c.name.split(/\s+/).slice(
 const spot = p => { const z = +p.z || 1, f = (v, old) => Math.max(0, Math.min(100, v ?? (z > 1.01 ? 50 - (+old || 0) * z / (z - 1) : 50))); return [f(p.px, p.x), f(p.py, p.y), z] };
 const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})` };
 // one of however many the grader has given this grade, such as 1/77; nothing for a card he doesn't own or without a count
-// how many of PSA's copies are yours, counting every copy of the same card, edition and grade; counted once per draw
-let mineN = null; const ownN = c => { if (!mineN) { mineN = {}; for (const x of Object.values(Dx().cards)) if (!x.sold) { const k = saleKey(x); mineN[k] = (mineN[k] || 0) + 1 } setTimeout(() => { mineN = null }) } return mineN[saleKey(c)] || 1 };
-const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? whole(Math.min(ownN(c), n)) + '/' + whole(n) : '' };
+const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? '1/' + whole(n) : '' };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
 // Metal Raiders and Magic Ruler (later sold as Spell Ruler) keep one picture per card for every printing: 000, EN000 and E000 look alike
 const OLDSET = { MRD: 'MRD', 'METAL RAIDERS': 'MRD', MRL: 'MRL', 'MAGIC RULER': 'MRL', SRL: 'MRL', 'SPELL RULER': 'MRL' };
@@ -363,3 +361,7 @@ async function live(c) {
   const hand = { yaw: 0, pitch: 0, k: 0 }; let from = null, held = false, t = calm ? 0 : F.T * .62, last = performance.now(); const lim = (v, m) => m * Math.tanh(v / m);
   st.onpointerdown = e => { from = [e.clientX, e.clientY, hand.k > .05 ? hand.yaw : 0, hand.k > .05 ? hand.pitch : 0]; held = true; try { st.setPointerCapture(e.pointerId) } catch {} };
   st.onpointermove = e => { if (!from) return; hand.yaw = lim(from[2] + (e.clientX - from[0]) / r.width * 3.2, 1.25); hand.pitch = lim(from[3] + (e.clientY - from[1]) / r.height * 1.6, .5) }; st.onpointerup = st.onpointercancel = () => { from = null; held = false }; st.onpointerleave = null;
+  const loop = now => { if (me !== show3d.n || !show3d.cv.isConnected || !show3d.film) return; requestAnimationFrame(loop); if (document.hidden) return void (last = now); const dt = Math.min(.05, (now - last) / 1000); last = now; hand.k += ((held ? 1 : 0) - hand.k) * Math.min(1, dt * (held ? 12 : 2.6)); if (!calm) t += dt * (1 - hand.k * .9); F.frame(t, hand) }; F.frame(t, hand); requestAnimationFrame(loop); requestAnimationFrame(() => st.classList.add('on')); const T = trail(prefs.v === 'set' && c.ghost ? '' : c.id), k = T.indexOf(c.id); for (const x of [T[k + 1], T[k - 1]]) if (k >= 0 && get(x)) loadPic(photoOf(get(x)));
+}
+function tilt() {
+  const st = $('st'), sp = $('sp'); let dn = null, moved = 0, flip = 0; const set = (k, v) => sp.style.setProperty(k, v);
