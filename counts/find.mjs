@@ -21,7 +21,8 @@ async function ask(c, months, tries = 0) {
   const n = full ? L.length : (b.priceByGrade || []).find(g => String(g.grade) === c.grade)?.sales || L.length; if (got.length > L.length) console.log(`${c.name}: ${got.length - L.length} possibly wrong left out: ${got.filter(x => x.possibleMismatch).map(x => String(x.saleDate).slice(0, 10) + ' $' + x.salePrice).join(', ')}`);
   return { n, L, full };
 }
-const old = c => !all[c.key] || now - new Date(all[c.key].at) > OLD, due = cards.filter(c => old(c) || !all[c.key].u || all[c.key].by !== 1).sort((a, b) => (all[a.key]?.by ? all[a.key].at : '').localeCompare(all[b.key]?.by ? all[b.key].at : '') || (a.more || 0) - (b.more || 0)); // never counted first, the owned ones before the missing ones let done = 0, bad = 0;
+// never counted first, the owned ones before the missing ones
+const old = c => !all[c.key] || now - new Date(all[c.key].at) > OLD, due = cards.filter(c => old(c) || !all[c.key].u || all[c.key].by !== 1).sort((a, b) => (all[a.key]?.by ? all[a.key].at : '').localeCompare(all[b.key]?.by ? all[b.key].at : '') || (a.more || 0) - (b.more || 0)); let done = 0, bad = 0;
 for (const c of due) {
   try {
     const ever = await ask(c, 0), L = ever.L.sort((a, b) => a[0] < b[0] ? 1 : -1);
