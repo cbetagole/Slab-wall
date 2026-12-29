@@ -65,6 +65,8 @@ const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% $
 // one of however many the grader has given this grade, such as 1/77; nothing for a card he doesn't own or without a count
 // how many of PSA's copies are yours, counting every copy of the same card, edition and grade; counted once per draw
 let mineN = null; const ownN = c => { if (!mineN) { mineN = {}; for (const x of Object.values(Dx().cards)) if (!x.sold) { const k = saleKey(x); mineN[k] = (mineN[k] || 0) + 1 } setTimeout(() => { mineN = null }) } return mineN[saleKey(c)] || 1 };
+// gold behind the pop number for 1st Edition and silver for the rest, like the foil stamp in that corner of the cards
+const goldPop = c => /^1st/.test(c.ed || ''), GOLD = ['#a27c31', '#f1dc9a', '#c39a44', '#ecd28a'], SILVER = ['#8c9095', '#f0f2f4', '#a8acb1', '#e2e4e7'];
 const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? whole(Math.min(ownN(c), n)) + '/' + whole(n) : '' };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
 // Metal Raiders and Magic Ruler (later sold as Spell Ruler) keep one picture per card for every printing: 000, EN000 and E000 look alike
@@ -80,7 +82,7 @@ function turned(im, q) { if (!q) return im; const w = im.naturalWidth, h = im.na
 function slab(c, small) {
   const ph = photoOf(c), img = ph ? `<img src="${esc(small ? ph.url.replace('/1600.jpg', '/240.jpg') : ph.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-t="${c.turn ?? ''}" draggable="false" style="${fitCss(ph)}">` : ''; if (ph?.k === 'slab') return `<div class="slab">${img}</div>`;
   const own = c.label == null ? '' : ` data-l="${esc(c.label)}"`, vars = c.label == null ? '' : Object.entries(labelVars(c.label, DARK)).map(([k, v]) => `;${k}:${v}`).join('');
-  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}${popOne(c) ? `<i class="p1">${popOne(c)}</i>` : ''}</div></div></div></div>`;
+  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}${popOne(c) ? `<i class="p1${goldPop(c) ? ' au' : ''}">${popOne(c)}</i>` : ''}</div></div></div></div>`;
 }
 // ---------- sheets ----------
 function sheet(html, focus) { clearTimeout(byeT); dlg.classList.remove('bye'); const was = dlg.open; dlg.classList.remove('type', 'tall'); dlg.style.maxHeight = ''; dlg.innerHTML = `<div class="sh">${html}</div>`; dlg.setAttribute('aria-label', dlg.querySelector('h2')?.textContent || 'Details'); if (!was) dlg.showModal(); dlg.scrollTop = 0; dlg.querySelectorAll('[data-x]').forEach(b => b.onclick = close); if (focus) $(focus)?.focus() }
@@ -308,7 +310,6 @@ function detail(id) {
     S[k] = { at: [S[k]?.at || '', window.COUNTS?.[k]?.at || ''].sort().at(-1), rows: [...mine, ...rest].sort((a, b) => a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0) };
   }
 })();
-const twoYears = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return iso(d) };
 // What the sales say a card is worth: the middle price of its last five sales within a year. It takes three or more that roughly agree.
 const salesValue = S => { const y = new Date(S?.at || 0); y.setFullYear(y.getFullYear() - 1); const L = (S?.rows || []).filter(x => x[0] >= iso(y) && +x[1] > 0).slice(0, 5).map(x => +x[1]).sort((a, b) => a - b), n = L.length; return n < 3 || L[n - 1] > L[0] * 3 ? null : { n, v: Math.round((n % 2 ? L[(n - 1) / 2] : (L[n / 2 - 1] + L[n / 2]) / 2) * 100) / 100 } };
 // each new lookup updates the card's value, unless you typed one in since
@@ -324,11 +325,11 @@ function applySales() {
 }
 function salesPanel(c, open) {
   const box = $('sls'), S = !Store.demo && window.SALES?.[saleKey(c)]; if (!box || !S) return; const g = salesValue(S);
-  const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && +x[1] > 0), late = L.filter(x => x[0] >= twoYears()); let all = false;
+  const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && +x[1] > 0);
   const row = x => { const t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${+x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(+x[1])}</strong>`; const to = x[5] || (/^\d+$/.test(x[3]) ? 'https://www.ebay.com/itm/' + x[3] : ''); return `<li>${to ? `<a href="${esc(to)}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
   const draw = () => {
     if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>Sales</span><b>Show</b></button>'; return on('slo', () => { open = true; draw() }) }
-    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>Sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at > iso() ? iso() : S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${late.length || all ? `<ul>${(all ? L : late).map(row).join('')}</ul>` : '<p class="mute">No sales found in the last 2 years.</p>'}${L.length > late.length ? `<button class="btn dk" id="sla">${all ? 'Show last 2 years' : `Show ${L.length - late.length} older`}</button>` : ''}</div>`; if ($('sla')) on('sla', () => { all = !all; draw() });
+    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>Sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at > iso() ? iso() : S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${L.length ? `<ul>${L.map(row).join('')}</ul>` : '<p class="mute">No sales found.</p>'}</div>`;
   }; draw();
 }
 try { localStorage.removeItem('slabwall.sniper') } catch {} // the key box is gone, so is any key it kept
