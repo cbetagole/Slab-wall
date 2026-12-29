@@ -11,3 +11,4 @@ for (const c of cards) { const k = saleKey(c), M = {}; for (const w of [false, t
     out[k].push({ id, title, price: b.price?.value, opt: b.buyingOptions, cond: b.conditionId, desc: (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' '), (d.values || []).flatMap(v => v.additionalInfo || []).join(' ')]), asp: Object.fromEntries((b.localizedAspects || []).map(a => [a.name, a.value])), cat: b.categoryId, land: b.itemLocation?.country, qty: b.estimatedAvailabilities?.[0]?.estimatedAvailabilityStatus, end: b.itemEndDate, asian: (/.{0,50}\b(asia|asian|ae)\b.{0,50}/i.exec(text) || [''])[0] });
     if (k.startsWith('lob-001')) { const p = await fetch(b.image?.imageUrl || '').catch(() => null); if (p?.ok) fs.writeFileSync(`pics/${id}.jpg`, Buffer.from(await p.arrayBuffer())) } } }
 fs.writeFileSync('psa/listings.json', JSON.stringify(out));
+// run
