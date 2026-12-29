@@ -30,18 +30,19 @@ async function label(urls) {
   } catch {}
   return ['', cert];
 }
-async function facts(id) {
-  if (seen[id]?.length >= 7) return seen[id];
+const UNTIL = Date.now() + 20 * 6e4; // labels left after twenty minutes are read on the next run
+async function facts(id, c) {
+  const lob = c.set === 'LOB'; if (seen[id]?.length >= (lob ? 7 : 5)) return seen[id];
   const r = await fetch(`${HOST}/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=${id}`, { headers: { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' }, signal: AbortSignal.timeout(30000) }); await new Promise(k => setTimeout(k, WAIT));
   if (!r.ok) { if ([401, 403, 429].includes(r.status)) { const e = new Error(`error ${r.status}`); e.stop = true; throw e } return null }
   const b = await r.json(), D = (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' ')]), A = (b.localizedAspects || []).map(a => [a.name, a.value]), of = n => (D.find(x => x[0] === n) || A.find(x => x[0] === n) || [])[1] || '';
-  const [says, num] = await label([b.image, ...(b.additionalImages || [])].map(x => x?.imageUrl).filter(Boolean));
-  return seen[id] = [today, b.conditionId === '2750' || b.conditionId !== '4000' && (/^yes$/i.test(of('Graded')) || of('Professional Grader')) ? 1 : b.conditionId || /^no$/i.test(of('Graded')) ? 0 : null, of('Professional Grader'), of('Grade'), of('Language'), of('Certification Number').replace(/\D/g, '') || num, says];
+  const late = Date.now() > UNTIL, [says, num] = !lob || late ? ['', ''] : await label([b.image, ...(b.additionalImages || [])].map(x => x?.imageUrl).filter(Boolean));
+  return seen[id] = [today, b.conditionId === '2750' || b.conditionId !== '4000' && (/^yes$/i.test(of('Graded')) || of('Professional Grader')) ? 1 : b.conditionId || /^no$/i.test(of('Graded')) ? 0 : null, of('Professional Grader'), of('Grade'), of('Language'), of('Certification Number').replace(/\D/g, '') || num, ...(lob && !late ? [says] : [])];
 }
 // why a listing isn't this card after all; '' when nothing contradicts it
 function wrong(c, f) {
   if (!f) return ''; const [, graded, who, grade, lang, , says] = f, n = /\d+(\.\d)?/.exec(grade)?.[0];
-  return graded === 0 ? 'not graded' : who && COMPANY[c.co] && !COMPANY[c.co].test(who) ? `graded by ${who}` : n && n !== String(c.grade) ? `grade ${grade}` : lang && (!/english/i.test(lang) || /asia|austral|europ/i.test(lang) && !/asian|europ/i.test(c.ed)) ? lang : says && says !== 'ok' && !(/asian/i.test(c.ed) && /asian/i.test(says)) && !(/europ/i.test(c.ed) && /europ/i.test(says)) && !(c.co === 'BGS' && /beckett/i.test(says)) && !(c.co === 'CGC' && /cgc/i.test(says)) ? `the label says ${says}` : '';
+  return graded === 0 ? 'not graded' : who && COMPANY[c.co] && !COMPANY[c.co].test(who) ? `graded by ${who}` : n && n !== String(c.grade) ? `grade ${grade}` : lang && (!/english/i.test(lang) || /asia|austral|europ/i.test(lang) && !/asian|europ/i.test(c.ed)) ? lang : c.set === 'LOB' && says && says !== 'ok' && !(/asian/i.test(c.ed) && /asian/i.test(says)) && !(/europ/i.test(c.ed) && /europ/i.test(says)) && !(c.co === 'BGS' && /beckett/i.test(says)) && !(c.co === 'CGC' && /cgc/i.test(says)) ? `the label says ${says}` : '';
 }
 // every open listing that is exactly this card: [price, shipping, title, item number, has a Buy It Now price]
 async function ask(c, wide) {
@@ -61,7 +62,7 @@ async function ask(c, wide) {
 }
 for (const c of cards) {
   const k = saleKey(c);
-  try { const all = [...new Map([...await ask(c, false), ...(c.no ? await ask(c, true) : [])].map(x => [x[3], x])).values()], L = []; all.sort((a, b) => a[0] - b[0]); const slabs = new Set(); for (const x of all) { const f = await facts(x[3]), no = wrong(c, f) || (f?.[5] && slabs.has(f[5]) ? 'the same slab listed twice' : ''); if (f?.[5]) slabs.add(f[5]); x[5] = f?.[6] === 'ok' ? 0 : 1; read++; if (!no && x[5] && c.set === 'LOB') console.log(`label not readable: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`); if (no) { out_ += 1; console.log(`left out, ${no}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } else { L.push(x); if (!f || f[1] !== 1 || !f[2] || !f[3]) console.log(`not confirmed ${JSON.stringify(f)}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } } const low = L.filter(x => x[4]).sort((a, b) => a[0] + (a[1] || 0) - b[0] - (b[1] || 0))[0]; out[k] = { at: new Date().toISOString().slice(0, 16) + 'Z', n: L.length, low: low ? [...low.slice(0, 4), ...(low[5] && c.set === 'LOB' ? [1] : [])] : null }; if (L.length) found++; failed = 0 }
+  try { const all = [...new Map([...await ask(c, false), ...(c.no ? await ask(c, true) : [])].map(x => [x[3], x])).values()], L = []; all.sort((a, b) => a[0] - b[0]); const slabs = new Set(); for (const x of all) { const f = await facts(x[3], c), no = wrong(c, f) || (f?.[5] && slabs.has(f[5]) ? 'the same slab listed twice' : ''); if (f?.[5]) slabs.add(f[5]); x[5] = f?.[6] === 'ok' ? 0 : 1; read++; if (!no && x[5] && c.set === 'LOB') console.log(`label not readable: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`); if (no) { out_ += 1; console.log(`left out, ${no}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } else { L.push(x); if (!f || f[1] !== 1 || !f[2] || !f[3]) console.log(`not confirmed ${JSON.stringify(f)}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } } const low = L.filter(x => x[4]).sort((a, b) => a[0] + (a[1] || 0) - b[0] - (b[1] || 0))[0]; out[k] = { at: new Date().toISOString().slice(0, 16) + 'Z', n: L.length, low: low ? [...low.slice(0, 4), ...(low[5] && c.set === 'LOB' ? [1] : [])] : null }; if (L.length) found++; failed = 0 }
   catch (e) { if (old[k]) out[k] = old[k]; console.log(`${c.name}: ${e.message}`); if (e.stop || ++failed >= 4) { console.log(e.stop ? 'eBay refused the search. The keys may still need approval, or today’s searches are used up.' : 'eBay isn’t answering, so it stopped.'); for (const x of cards) out[saleKey(x)] ||= old[saleKey(x)]; process.exitCode = 1; break } }
 }
 fs.writeFileSync(here('live.json'), '{\n' + Object.keys(out).filter(k => out[k]).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(out[k])).join(',\n') + '\n}\n');
@@ -70,7 +71,7 @@ const SF = here('../sales/sales.json'), NF = here('../sales/not.json');
 if (fs.existsSync(SF)) try {
   const S = JSON.parse(fs.readFileSync(SF, 'utf8')), N = fs.existsSync(NF) ? JSON.parse(fs.readFileSync(NF, 'utf8')) : {}; let cut = 0, looked = 0;
   for (const c of cards) { const s = S[saleKey(c)]; if (!s) continue; const keep = [];
-    for (const x of s.rows) { const f = x[3] && new Date(today) - new Date(x[0]) < 80 * 864e5 ? (looked++, await facts(x[3])) : null, no = N[x[3]] || wrong(c, f); if (no) { N[x[3]] = no; cut++; console.log(`sale taken out, ${no}: ${c.name}, ${x[0]}, ${x[1]}, ${x[2]}`) } else keep.push(x) }
+    for (const x of s.rows) { const f = x[3] && new Date(today) - new Date(x[0]) < 80 * 864e5 ? (looked++, await facts(x[3], c)) : null, no = N[x[3]] || wrong(c, f); if (no) { N[x[3]] = no; cut++; console.log(`sale taken out, ${no}: ${c.name}, ${x[0]}, ${x[1]}, ${x[2]}`) } else keep.push(x) }
     s.rows = keep }
   if (cut) { const put = (f, o) => fs.writeFileSync(f, '{\n' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n'); put(SF, S); put(NF, N) }
   console.log(`${looked} recent sales checked, ${cut} taken out.`);
