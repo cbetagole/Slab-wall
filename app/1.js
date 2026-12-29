@@ -65,8 +65,8 @@ const fitCss = p => { const [x, y, z] = spot(p); return `object-position:${x}% $
 // one of however many the grader has given this grade, such as 1/77; nothing for a card he doesn't own or without a count
 // how many of PSA's copies are yours, counting every copy of the same card, edition and grade; counted once per draw
 let mineN = null; const ownN = c => { if (!mineN) { mineN = {}; for (const x of Object.values(Dx().cards)) if (!x.sold) { const k = saleKey(x); mineN[k] = (mineN[k] || 0) + 1 } setTimeout(() => { mineN = null }) } return mineN[saleKey(c)] || 1 };
-// gold behind the pop number for 1st Edition and silver for the rest, like the foil stamp in that corner of the cards
-const goldPop = c => /^1st/.test(c.ed || ''), GOLD = ['#a27c31', '#f1dc9a', '#c39a44', '#ecd28a'], SILVER = ['#8c9095', '#f0f2f4', '#a8acb1', '#e2e4e7'];
+// a gold edge and number for 1st Edition and silver for the rest, like the foil stamp in that corner of the cards
+const goldPop = c => /^1st/.test(c.ed || '');
 const popOne = c => { const n = c.co === 'Raw' || c.ghost ? 0 : popOf(c).at(-1)?.at; return n > 0 ? whole(Math.min(ownN(c), n)) + '/' + whole(n) : '' };
 const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic = u => /^(https:\/\/|data:image\/)/.test(u || '');
 // Metal Raiders and Magic Ruler (later sold as Spell Ruler) keep one picture per card for every printing: 000, EN000 and E000 look alike
