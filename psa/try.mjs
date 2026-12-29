@@ -1,14 +1,10 @@
-// Lists what eBay says about every open listing the app counts. Nothing about sellers beyond the country the item is in. Keys are never printed or saved.
-import fs from 'node:fs';
-const ID = (process.env.EBAY_APP_ID || '').trim(), SEC = (process.env.EBAY_CERT_ID || '').trim(), H = 'https://api.ebay.com', R = f => fs.readFileSync('psa/rules/' + f, 'utf8');
-const mod = { exports: {} }; new Function('module', R('data.js') + R('cards.js'))(mod); const { saleKey, saleWords, saleFits } = mod.exports, cards = [...JSON.parse(R('cards.json')), ...JSON.parse(R('more.json'))];
-const t = await (await fetch(H + '/identity/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${ID}:${SEC}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope') })).json();
-const get = async u => { await new Promise(z => setTimeout(z, 150)); const r = await fetch(H + u, { headers: { Authorization: `Bearer ${t.access_token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' }, signal: AbortSignal.timeout(30000) }); return r.ok ? r.json() : { bad: r.status } };
-const out = {}; fs.mkdirSync('pics', { recursive: true });
-for (const c of cards) { const k = saleKey(c), M = {}; for (const w of [false, true]) { const b = await get('/buy/browse/v1/item_summary/search?' + new URLSearchParams({ q: saleWords(c, w), sort: 'price', limit: '200', filter: 'buyingOptions:{FIXED_PRICE|AUCTION|BEST_OFFER},deliveryCountry:US' })); for (const i of b.itemSummaries || []) if (!i.itemGroupType && !i.itemGroupHref && saleFits(c, i.title || '')) M[/\|(\d+)\|/.exec(i.itemId)?.[1]] = i.title }
-  out[k] = []; for (const [id, title] of Object.entries(M)) { const b = await get('/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=' + id); if (b.bad) { out[k].push({ id, title, bad: b.bad }); continue }
-    const text = String(b.shortDescription || '') + ' ' + String(b.description || '').replace(/<[^>]+>/g, ' ');
-    out[k].push({ id, title, price: b.price?.value, opt: b.buyingOptions, cond: b.conditionId, desc: (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' '), (d.values || []).flatMap(v => v.additionalInfo || []).join(' ')]), asp: Object.fromEntries((b.localizedAspects || []).map(a => [a.name, a.value])), cat: b.categoryId, land: b.itemLocation?.country, qty: b.estimatedAvailabilities?.[0]?.estimatedAvailabilityStatus, end: b.itemEndDate, asian: (/.{0,50}\b(asia|asian|ae)\b.{0,50}/i.exec(text) || [''])[0] });
-    if (k.startsWith('lob-001')) { const p = await fetch(b.image?.imageUrl || '').catch(() => null); if (p?.ok) fs.writeFileSync(`pics/${id}.jpg`, Buffer.from(await p.arrayBuffer())) } } }
-fs.writeFileSync('psa/listings.json', JSON.stringify(out));
-// run
+// Reads the slab label in each listing's photos with free text recognition, to tell Asian-English copies apart. Photos are never saved. Keys are never printed.
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const ID = (process.env.EBAY_APP_ID || '').trim(), SEC = (process.env.EBAY_CERT_ID || '').trim(), H = 'https://api.ebay.com', D = JSON.parse(fs.readFileSync('psa/listings.json'));
+const t = await (await fetch(H + '/identity/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${ID}:${SEC}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope') })).json(), out = {};
+const read = (f, a, psm) => { try { execFileSync('convert', [f, ...a, '/tmp/o.png']); return execFileSync('tesseract', ['/tmp/o.png', '-', '--psm', psm], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().replace(/\s+/g, ' ').trim() } catch { return '' } };
+for (const [k, L] of Object.entries(D)) for (const i of L) { const r = await fetch(`${H}/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=${i.id}`, { headers: { Authorization: `Bearer ${t.access_token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' } }); if (!r.ok) { out[i.id] = { k, bad: r.status }; continue }
+  const b = await r.json(), P = [b.image, ...(b.additionalImages || [])].map(x => x?.imageUrl).filter(Boolean).slice(0, 2), T = [];
+  for (const u of P) { const p = await fetch(u.replace(/s-l\d+/, 's-l1600')).catch(() => null); if (!p?.ok) continue; fs.writeFileSync('/tmp/i.jpg', Buffer.from(await p.arrayBuffer())); T.push(read('/tmp/i.jpg', ['-gravity', 'north', '-crop', '100%x42%+0+0', '+repage', '-colorspace', 'Gray', '-resize', '2000x', '-normalize'], '11').slice(0, 400)) }
+  out[i.id] = { k, T, n: P.length } }
+fs.writeFileSync('psa/ocr.json', JSON.stringify(out));
