@@ -13,22 +13,26 @@ function why(A) {
 }
 const TI = { tag: '<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>', up: '<path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4"/>', rec: '<path d="M12 3l7 3v5c0 5-3 8.500-7 10-4-1.500-7-5-7-10V6z"/>', cert: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M4 15h16"/>', pic: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>', out: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>' };
 // How LOB PSA 10 1st Edition prices have moved, from PSA's recorded sales. Each card is only compared with its own other sales, so an expensive card selling doesn't lift it,
-// and every month looks back three months and takes the middle sale, so one odd price doesn't either. January 2023 is 100.
+// and every month looks back three months and takes the middle sale, so one odd price doesn't either. June 2020 is 100; before that too few sales are on record. Months with fewer than ten sales are skipped.
 let lobDone = null;
 function lobIndex() {
   const P = !Store.demo && window.PSASALES, D = window.COUNTS; if (!P || !D) return null; if (lobDone) return lobDone;
   const DAY = 864e5, key = /^lob-\d+-1st-edition-psa-10$/, mid = a => { a.sort((x, y) => x - y); const n = a.length; return n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2 };
   const K = Object.keys(P).filter(k => key.test(k) && P[k].length > 1), ats = K.map(k => D[k]?.at).filter(Boolean).sort(), end = Date.parse(ats[ats.length >> 1]); if (K.length < 20 || !end) return null;
-  const S = K.flatMap(k => P[k].filter(r => +r[1] > 5 && r[0] >= '2022-10-01').map(r => ({ k, t: Date.parse(r[0]), v: Math.log(r[1]) }))).filter(s => s.t <= end), T = [];
-  for (let y = 2023, m = 1; Date.UTC(y, m, 0) < end; m++) T.push(Date.UTC(y, m, 0)); T.push(end);
+  const S = K.flatMap(k => P[k].filter(r => +r[1] > 5 && r[0] >= '2020-04-01').map(r => ({ k, t: Date.parse(r[0]), v: Math.log(r[1]) }))).filter(s => s.t <= end), T = [];
+  for (let m = 6; Date.UTC(2020, m, 0) < end; m++) T.push(Date.UTC(2020, m, 0)); T.push(end);
   const win = T.map(t => S.filter(s => s.t <= t && s.t > t - 91 * DAY)), by = new Map(); for (const s of S) { const i = T.findIndex(t => t >= s.t); s.i = i < 0 ? T.length - 1 : i; by.has(s.k) ? by.get(s.k).push(s) : by.set(s.k, [s]) }
   let level = T.map(() => 0); const own = {};
-  for (let n = 0; n < 25; n++) { for (const [k, L] of by) own[k] = mid(L.map(s => s.v - level[s.i])); let last = 0; level = win.map(L => last = L.length >= 8 ? mid(L.map(s => s.v - own[s.k])) : last) }
-  return lobDone = { L: T.map((t, i) => ({ d: new Date(t).toISOString().slice(0, 10), at: 100 * Math.exp(level[i] - level[0]) })), sales: S.length, cards: by.size };
+  for (let n = 0; n < 25; n++) { for (const [k, L] of by) own[k] = mid(L.map(s => s.v - level[s.i])); let last = 0; level = win.map(L => last = L.length >= 10 ? mid(L.map(s => s.v - own[s.k])) : last) }
+  return lobDone = { L: T.map((t, i) => ({ d: new Date(t).toISOString().slice(0, 10), at: 100 * Math.exp(level[i] - level[0]) })).filter((_, i) => win[i].length >= 10), sales: S.length, cards: by.size };
 }
-function lobPanel() {
-  const X = lobIndex(); if (!X || X.L.length < 13) return ''; const L = X.L, now = L.at(-1).at, rise = n => { const k = Math.round((now / L.at(-1 - n).at - 1) * 100); return `<b class="${k < 0 ? 'dn' : 'up'}">${k < 0 ? '−' : '+'}${Math.abs(k)}%</b>` };
-  return `<div class="paper" id="lobx"><h3>LOB index</h3><div class="paid"><div><small>3 months</small>${rise(3)}</div><div><small>1 year</small>${rise(12)}</div><div><small>Since 2023</small>${rise(L.length - 1)}</div></div>${popGraph(L, 'The LOB index')}<p class="mute">PSA 10, 1st Edition. From ${whole(X.sales)} sales of ${X.cards} cards.</p><p class="mute"><a href="https://www.cardladder.com/indexes/yugioh" target="_blank" rel="noopener">Card Ladder’s Yu-Gi-Oh index</a></p></div>`;
+let lobSpan = 'All'; const SPANS = [['All', 0], ['5Y', 60], ['2Y', 24], ['1Y', 12], ['6M', 6]];
+function lobPanel() { const X = lobIndex(); return X && X.L.length > 12 ? '<div class="paper" id="lobx"></div>' : '' }
+function lobDraw() {
+  const X = lobIndex(), box = $('lobx'); if (!X || !box) return; const n = SPANS.find(s => s[0] === lobSpan)[1], from = new Date(X.L.at(-1).d + 'T12:00'); from.setDate(1); from.setMonth(from.getMonth() - n + 1); from.setDate(0); // the month end that many months back
+  const a = n ? Math.max(0, X.L.findLastIndex(p => p.d <= iso(from))) : 0, L = X.L.slice(a), k = Math.round((L.at(-1).at / L[0].at - 1) * 100);
+  box.innerHTML = `<div class="row"><h3>LOB index</h3><b class="${k < 0 ? 'dn' : 'up'}" style="font-size:20px">${k < 0 ? '−' : '+'}${Math.abs(k)}%</b></div>${popGraph(L, 'The LOB index')}<div class="vc-c" role="group" aria-label="Time range">${SPANS.map(([s]) => `<button data-s="${s}" aria-pressed="${s === lobSpan}">${s}</button>`).join('')}</div><p class="mute" style="margin-top:14px">PSA 10, 1st Edition. From ${whole(X.sales)} sales of ${X.cards} cards.</p><p class="mute"><a href="https://www.cardladder.com/indexes/yugioh" target="_blank" rel="noopener">Card Ladder’s Yu-Gi-Oh index</a></p>`;
+  box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { lobSpan = b.dataset.s; lobDraw(); box.querySelector(`[data-s="${lobSpan}"]`).focus({ preventScroll: true }) });
 }
 V.value = () => {
   applySales();
@@ -42,7 +46,7 @@ V.value = () => {
   ${S.length ? `<div class="paper"><h3>Sold</h3><p><b class="${R < 0 ? 'dn' : 'up'}">${R < 0 ? '−' : '+'}${usd(Math.abs(R))}</b> ${R < 0 ? 'loss' : 'profit'} after fees, ${S.length} sale${S.length > 1 ? 's' : ''}${RY.length && RY.length < S.length ? `. ${usd(RY.reduce((a, c) => a + profit(c), 0))} of it in ${yr}` : ''}</p><ul class="list vrows">${S.map(srow).join('')}</ul></div>` : ''}
   <div class="paper"><h3>Tools</h3><ul class="tl">${tool('im', 'up', 'Import or update prices', lastDay ? 'Last ' + new Date(lastDay + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')}${Object.keys(GUIDES).filter(k => H.some(c => guideOf(c, k))).length > 1 ? tool('gp', 'tag', 'Price source', GUIDES[mainGuide()]) : ''}${tool('rec', 'rec', 'Insurance record')}${tool('ctb', 'cert', 'Cert numbers', nc ? nc + ' missing' : '')}${tool('bk', 'rec', 'Back up')}${tool('rs', 'up', 'Restore a backup')}${tool('ex', 'out', 'Export')}</ul></div>${Store.status === 'synced' ? '' : `<p class="note" style="margin:14px 2px 0">${Store.status === 'full' ? 'Storage is full. Delete some photos to keep syncing.' : 'Saved on this device only. Back up now and then.'}</p>`}`;
   if (H.length) { vlStart(H, { never: neverPct, ten: tenPct, rarity: c => info(c).rl || '', setName: c => c.set === 'LOB' ? LOBSET.name : c.set ? setName(c) : '' }) }
-  vch = valueChart($('vch'), valueHistory(A, iso()), { range: vrange, growth: (a, b, P) => growth(all(), a, b, iso(), P), onRange: k => { vrange = k; why(A) } }); why(A);
+  lobDraw(); vch = valueChart($('vch'), valueHistory(A, iso()), { range: vrange, growth: (a, b, P) => growth(all(), a, b, iso(), P), onRange: k => { vrange = k; why(A) } }); why(A);
   M.querySelectorAll('.vrows > li > [data-c]').forEach(b => { if (!b.closest('#vlrows')) b.onclick = () => detail(b.dataset.c) }); on('nwc', () => edit()); on('ex', exportCsv); on('im', importer); on('bk', backUp); on('rs', restore); on('rec', record); on('ctb', certs); on('gp', sources);
   if (keepY != null && $('vlist')) { if (stuck) { $('vlist').classList.add('stuck'); $('vlrows').classList.add('hold') } scrollTo(0, keepY) }
 };
