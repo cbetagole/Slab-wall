@@ -1,11 +1,13 @@
-// Reads eBay's own details for the sold listings that are still readable. Only the grade details are kept. Keys are never printed or saved.
+// Lists what eBay says about every open listing the app counts. Nothing about sellers beyond the country the item is in. Keys are never printed or saved.
 import fs from 'node:fs';
-const ID = (process.env.EBAY_APP_ID || '').trim(), SEC = (process.env.EBAY_CERT_ID || '').trim(); if (!ID || !SEC) { console.log('no key'); process.exit(0) }
-const S = JSON.parse(fs.readFileSync('psa/sold.json')), out = {}, code = {}, H = 'https://api.ebay.com';
+const ID = (process.env.EBAY_APP_ID || '').trim(), SEC = (process.env.EBAY_CERT_ID || '').trim(), H = 'https://api.ebay.com', R = f => fs.readFileSync('psa/rules/' + f, 'utf8');
+const mod = { exports: {} }; new Function('module', R('data.js') + R('cards.js'))(mod); const { saleKey, saleWords, saleFits } = mod.exports, cards = [...JSON.parse(R('cards.json')), ...JSON.parse(R('more.json'))];
 const t = await (await fetch(H + '/identity/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${ID}:${SEC}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope') })).json();
-for (const [k, v] of Object.entries(S)) for (const r of v.rows) {
-  const x = await fetch(`${H}/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=${r[3]}`, { headers: { Authorization: `Bearer ${t.access_token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' }, signal: AbortSignal.timeout(30000) }).catch(() => null), s = x?.status || 0; const key = s + ' ' + r[0].slice(0, 7); code[key] = (code[key] || 0) + 1;
-  if (s === 429) break; if (s === 200) { const b = await x.json(), D = (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' ')]), A = (b.localizedAspects || []).map(a => [a.name, a.value]), of = n => (D.find(x => x[0] === n) || A.find(x => x[0] === n) || [])[1] || ''; out[r[3]] = [k, r[0], r[1], r[2], b.conditionId, of('Professional Grader'), of('Grade'), of('Language')] }
-  await new Promise(z => setTimeout(z, 150));
-}
-fs.writeFileSync('psa/soldfacts.json', JSON.stringify({ code, out }, null, 0)); console.log(JSON.stringify(code));
+const get = async u => { await new Promise(z => setTimeout(z, 150)); const r = await fetch(H + u, { headers: { Authorization: `Bearer ${t.access_token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' }, signal: AbortSignal.timeout(30000) }); return r.ok ? r.json() : { bad: r.status } };
+const out = {}; fs.mkdirSync('pics', { recursive: true });
+for (const c of cards) { const k = saleKey(c), M = {}; for (const w of [false, true]) { const b = await get('/buy/browse/v1/item_summary/search?' + new URLSearchParams({ q: saleWords(c, w), sort: 'price', limit: '200', filter: 'buyingOptions:{FIXED_PRICE|AUCTION|BEST_OFFER},deliveryCountry:US' })); for (const i of b.itemSummaries || []) if (!i.itemGroupType && !i.itemGroupHref && saleFits(c, i.title || '')) M[/\|(\d+)\|/.exec(i.itemId)?.[1]] = i.title }
+  out[k] = []; for (const [id, title] of Object.entries(M)) { const b = await get('/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=' + id); if (b.bad) { out[k].push({ id, title, bad: b.bad }); continue }
+    const text = String(b.shortDescription || '') + ' ' + String(b.description || '').replace(/<[^>]+>/g, ' ');
+    out[k].push({ id, title, price: b.price?.value, opt: b.buyingOptions, cond: b.conditionId, desc: (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' '), (d.values || []).flatMap(v => v.additionalInfo || []).join(' ')]), asp: Object.fromEntries((b.localizedAspects || []).map(a => [a.name, a.value])), cat: b.categoryId, land: b.itemLocation?.country, qty: b.estimatedAvailabilities?.[0]?.estimatedAvailabilityStatus, end: b.itemEndDate, asian: (/.{0,50}\b(asia|asian|ae)\b.{0,50}/i.exec(text) || [''])[0] });
+    if (k.startsWith('lob-001')) { const p = await fetch(b.image?.imageUrl || '').catch(() => null); if (p?.ok) fs.writeFileSync(`pics/${id}.jpg`, Buffer.from(await p.arrayBuffer())) } } }
+fs.writeFileSync('psa/listings.json', JSON.stringify(out));
