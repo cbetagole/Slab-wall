@@ -8,16 +8,17 @@ if (!KEY) { console.log('No SELLERCOMP_KEY secret yet, so nothing was looked up.
 const cards = read('cards.json'), all = read('counts.json'), rows = read('sales.json'), now = new Date(), today = now.toISOString().slice(0, 10);
 const ago = m => { const d = new Date(now); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10) };
 let used = 0, left = null; class Stop extends Error {}
-async function ask(c, months) {
+async function ask(c, months, tries = 0) {
   if (used >= MOST || left !== null && +left < 1) throw new Stop('This month’s free searches are used, so the rest wait.'); await new Promise(k => setTimeout(k, WAIT));
   const r = await fetch(`${API}?${new URLSearchParams({ specId: c.spec, grade: c.grade, timeRange: months, count: 50 })}`, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(90000) }), b = await r.json().catch(() => null);
   if (r.status === 402 || r.status === 429) throw new Stop(`No searches left for now. More on ${b?.reset_at || b?.error?.reset_at || b?.details?.reset_at || 'an unknown date'}.`);
   if (r.status === 401 || r.status === 403) { process.exitCode = 1; throw new Stop('SellerComps didn’t accept the key. Check the SELLERCOMP_KEY secret.') }
+  if (r.status >= 500 && tries < 3) { await new Promise(k => setTimeout(k, WAIT * 8 * (tries + 1))); return ask(c, months, tries + 1) } // failed lookups are free
   if (!r.ok) throw new Error(`error ${r.status}`); used++; left = r.headers.get('x-usage-remaining');
   if (String(b?.card?.specId) !== c.spec) throw new Error('PSA answered with a different card');
   // a sale PSA may have filed under the wrong card is left out
   const got = (b.items || []).filter(x => String(x.grade) === c.grade), full = got.length < 50, L = got.filter(x => !x.possibleMismatch).map(x => [String(x.saleDate).slice(0, 10), x.salePrice, x.saleType, x.marketplace, x.url, String(x.certNumber || '')]);
-  const n = full ? L.length : (b.priceByGrade || []).find(g => String(g.grade) === c.grade)?.sales || L.length; if (got.length > L.length) console.log(`${c.name}: ${got.length - L.length} possibly wrong left out`);
+  const n = full ? L.length : (b.priceByGrade || []).find(g => String(g.grade) === c.grade)?.sales || L.length; if (got.length > L.length) console.log(`${c.name}: ${got.length - L.length} possibly wrong left out: ${got.filter(x => x.possibleMismatch).map(x => String(x.saleDate).slice(0, 10) + ' $' + x.salePrice).join(', ')}`);
   return { n, L, full };
 }
 const old = c => !all[c.key] || now - new Date(all[c.key].at) > OLD, due = cards.filter(c => old(c) || !all[c.key].u || all[c.key].by !== 1).sort((a, b) => (all[a.key]?.by ? all[a.key].at : '').localeCompare(all[b.key]?.by ? all[b.key].at : '') || b.key.startsWith('lob') - a.key.startsWith('lob')); let done = 0, bad = 0;
