@@ -2,21 +2,19 @@ name: Try PSA prices
 on:
   push:
     branches: [psa-test]
-    paths: [psa/try.mjs, psa/names.txt]
+    paths: [psa/try.mjs]
+permissions:
+  contents: write
 jobs:
   try:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - run: node psa/try.mjs
+        env:
+          SELLERCOMPS_KEY: ${{ secrets.SELLERCOMP_KEY }}
       - run: |
-          echo "HAS COMPSNIPER_KEY ${{ secrets.COMPSNIPER_KEY != '' }}"
-          echo "HAS SELLERCOMPS_KEY ${{ secrets.SELLERCOMPS_KEY != '' }}"
-          echo "HAS SELLERCOMP_KEY ${{ secrets.SELLERCOMP_KEY != '' }}"
-          echo "HAS SELLER_COMPS_KEY ${{ secrets.SELLER_COMPS_KEY != '' }}"
-          echo "HAS SELLERSCOMPS_KEY ${{ secrets.SELLERSCOMPS_KEY != '' }}"
-          echo "HAS SELLERSCOMP_KEY ${{ secrets.SELLERSCOMP_KEY != '' }}"
-          echo "HAS SELLERCOMPS ${{ secrets.SELLERCOMPS != '' }}"
-          echo "HAS SELLERCOMPS_API_KEY ${{ secrets.SELLERCOMPS_API_KEY != '' }}"
-          echo "HAS SELLERCOMPS_API ${{ secrets.SELLERCOMPS_API != '' }}"
-          echo "HAS SELLERCOMPS_TOKEN ${{ secrets.SELLERCOMPS_TOKEN != '' }}"
-          echo "HAS SELLERCOMPSKEY ${{ secrets.SELLERCOMPSKEY != '' }}"
-          echo "HAS COMPSAPI_KEY ${{ secrets.COMPSAPI_KEY != '' }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add psa
+          git commit -m "PSA result" && git push

@@ -7,3 +7,4 @@ for (const [n, s] of [['Flame Swordsman', 464243], ['Dark Gray', 464253], ['Basi
   out[n] = { status: r.status, headers: Object.fromEntries([...r.headers].filter(h => /limit|remain|usage|quota|reset/i.test(h[0]))), b }; await new Promise(z => setTimeout(z, 2500));
 }
 fs.writeFileSync('psa/sc.json', JSON.stringify(out));
+// run 2
