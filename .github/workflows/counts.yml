@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: [counts/cards.json, counts/find.mjs]
   schedule:
-    - cron: '41 10 * * *' # daily, so it picks up when the month's searches come back; only cards last counted four weeks ago or more
+    - cron: '41 10 * * *' # daily, so it picks up when the month's searches come back; only cards last counted eight weeks ago or more
 concurrency: counts
 permissions:
   contents: write

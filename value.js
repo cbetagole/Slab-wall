@@ -140,20 +140,18 @@ const dl = v => '$' + v.toLocaleString('en-US'), MON = ['Jan', 'Feb', 'Mar', 'Ap
 const ageKey = (c, today) => { if (!priced(c)) return 'never'; const n = (Date.parse(today) - Date.parse(c.vals.at(-1).d)) / 864e5; return n <= 30 ? '30' : n <= 60 ? '60' : 'old' };
 const byNum = (a, b) => (parseFloat(b) || -1) - (parseFloat(a) || -1) || (a < b ? -1 : 1), inOrder = L => (a, b) => L.indexOf(a) - L.indexOf(b);
 // k: facet, sec: heading in the sheet, of: a card's option keys, t: option text, chip: text once it stands alone, sort: 'n' = most cards first
+// which range a percentage falls in: '0' is under the first step, '1' from the first to the second, and so on
+const NEVER = [60, 70, 80], TENS = [30, 40, 50], step = (v, S) => v == null ? [] : ['' + S.filter(s => v >= s).length], stepText = (k, S) => !+k ? `Under ${S[0]}%` : +k === S.length ? `${S.at(-1)}% and up` : `${S[k - 1]}% to ${S[k]}%`;
 const FACETS = [
   { k: 'set', sec: 'Set', of: c => [c.set || ''], t: k => k || 'No set', sort: 'n' },
-  { k: 'grade', sec: 'Grade', of: c => [c.co === 'Raw' ? 'Raw' : String(c.grade || '')], t: k => k === 'Raw' ? 'Raw' : k ? 'Grade ' + k : 'No grade', sort: byNum },
-  { k: 'co', sec: 'Grader', of: c => [c.co || ''], t: k => k === 'Raw' ? 'Not graded' : k || 'No grader', sort: 'n' },
-  { k: 'ed', sec: 'Edition', of: c => [c.ed || ''], t: k => k || 'Not set', chip: k => k === 'Other' ? 'Other edition' : k || 'No edition', sort: 'n' },
+  { k: 'grade', sec: 'Grade', of: c => c.ghost ? [] : [c.co === 'Raw' ? 'Raw' : String(c.grade || '')], t: k => k === 'Raw' ? 'Raw' : k ? 'Grade ' + k : 'No grade', sort: byNum },
+  { k: 'co', sec: 'Grader', of: c => c.ghost ? [] : [c.co || ''], t: k => k === 'Raw' ? 'Not graded' : k || 'No grader', sort: 'n' },
+  { k: 'ed', sec: 'Edition', of: c => c.ghost ? [] : [c.ed || ''], t: k => k || 'Not set', chip: k => k === 'Other' ? 'Other edition' : k || 'No edition', sort: 'n' },
   { k: 'price', sec: 'Worth', of: c => { const v = worth(c); return ['' + PRICES.findIndex(([a, b]) => v >= a && v < b)] }, t: k => { const [a, b] = PRICES[k]; return !a ? 'Under ' + dl(b) : b === Infinity ? dl(a) + ' and up' : dl(a) + ' to ' + dl(b) }, sort: (a, b) => a - b },
-  { k: 'rar', sec: 'Rarity', of: (c, x) => x.rarity ? [x.rarity(c) || ''] : [], t: k => k || 'Not listed', chip: k => k || 'No rarity listed', sort: 'n' },
+  { k: 'never', sec: 'Never sold', of: (c, x) => step(x.never?.(c), NEVER), t: k => stepText(k, NEVER), chip: k => 'Never sold ' + stepText(k, NEVER).toLowerCase(), sort: (a, b) => a - b },
+  { k: 'ten', sec: 'Graded PSA 10', of: (c, x) => step(x.ten?.(c), TENS), t: k => stepText(k, TENS), chip: k => 'PSA 10 ' + stepText(k, TENS).toLowerCase(), sort: (a, b) => a - b },
   { k: 'gain', sec: 'Gain or loss', of: c => { const g = gainOf(c); return [g == null ? 'none' : g > 0 ? 'up' : g < 0 ? 'down' : 'even'] }, t: k => ({ up: 'Gain', down: 'Loss', even: 'Even', none: 'Can’t tell yet' })[k], sort: inOrder(['up', 'down', 'even', 'none']) },
-  { k: 'date', sec: 'Added', of: c => c.date ? [c.date.slice(0, 4), c.date.slice(0, 7)] : ['none'], t: k => k === 'none' ? 'No date' : k.length === 4 ? k : MON[k.slice(5) - 1] + ' ' + k.slice(0, 4), chip: k => k === 'none' ? 'No date' : 'Added ' + FACETS.find(F => F.k === 'date').t(k), sort: (a, b) => a === 'none' ? 1 : b === 'none' ? -1 : a < b ? 1 : -1 },
-  { k: 'wall', sec: 'Status', of: (c, x) => [x.wall.has(c.id) ? 'on' : 'off'], t: k => k === 'on' ? 'On a wall' : 'Not on a wall', sort: inOrder(['on', 'off']) },
-  { k: 'dup', sec: 'Status', of: (c, x) => x.dup.has(c.id) ? ['y'] : [], t: () => 'Duplicates' },
-  { k: 'cert', sec: 'Status', of: c => c.co !== 'Raw' && !c.cert ? ['y'] : [], t: () => 'No cert number' },
-  { k: 'photo', sec: 'Status', of: c => c.photo || c.hasPhoto ? [] : ['y'], t: () => 'No photo' },
-  { k: 'src', sec: 'Price from', of: c => [priced(c) ? (c.vals.at(-1).s || '').replace(/^from /, '') : 'none'], t: k => k === 'none' ? 'No price yet' : k || 'Typed in', chip: k => k === 'none' ? 'No price yet' : k ? 'Price from ' + k : 'Price typed in', sort: 'n' },
+  { k: 'date', sec: 'Added', of: c => c.ghost ? [] : c.date ? [c.date.slice(0, 4), c.date.slice(0, 7)] : ['none'], t: k => k === 'none' ? 'No date' : k.length === 4 ? k : MON[k.slice(5) - 1] + ' ' + k.slice(0, 4), chip: k => k === 'none' ? 'No date' : 'Added ' + FACETS.find(F => F.k === 'date').t(k), sort: (a, b) => a === 'none' ? 1 : b === 'none' ? -1 : a < b ? 1 : -1 },
   { k: 'age', sec: 'Price checked', of: (c, x) => [ageKey(c, x.today)], t: k => ({ 30: 'Last 30 days', 60: '31 to 60 days ago', old: 'Over 60 days ago', never: 'Never' })[k], chip: k => ({ 30: 'Checked in last 30 days', 60: 'Checked 31 to 60 days ago', old: 'Checked over 60 days ago', never: 'Never checked' })[k], sort: inOrder(['30', '60', 'old', 'never']) }];
 const facet = k => FACETS.find(F => F.k === k), chipText = (k, o) => (facet(k).chip || facet(k).t)(o);
 // search: every word must start a word of the card. "85", "085" and "lob-085" all find LOB-085; "psa 10" finds the grade, a plain "10" doesn't.
@@ -166,7 +164,7 @@ const vlPass = (cards, st, x, skip) => { const A = FACETS.filter(F => F.k !== sk
 // what the sheet offers: [{sec, opts: [{k, o, t, n, on}]}]. n = cards you'd see with it. An option that fits none or all of the collection is left out.
 function vlOptions(cards, st, x) {
   const out = [], N = cards.length;
-  for (const F of FACETS) {
+  for (const F of FACETS) { if (x.only && !x.only.includes(F.k)) continue;
     const tot = {}, now = {}, on = st.f[F.k] || []; for (const c of cards) for (const o of F.of(c, x)) tot[o] = (tot[o] || 0) + 1; for (const c of vlPass(cards, st, x, F.k)) for (const o of F.of(c, x)) now[o] = (now[o] || 0) + 1;
     let L = [...new Set([...Object.keys(tot), ...on])].filter(o => on.includes(o) || tot[o] < N);
     if (F.k === 'date') { const yrs = new Set(Object.keys(tot).filter(o => o.length === 4 && o !== 'none')); if (yrs.size > 1) L = L.filter(o => o.length !== 7 || on.some(p => p.slice(0, 4) === o.slice(0, 4))) } // months open up under a chosen year

@@ -3,7 +3,7 @@
 // Most cards take one SellerComps search and busy ones up to four. The key comes from the repository secret SELLERCOMP_KEY and is never printed or saved.
 import fs from 'node:fs';
 const here = f => new URL(f, import.meta.url), read = f => JSON.parse(fs.readFileSync(here(f), 'utf8')), API = process.env.API || 'https://api.sellercomps.com/psa/card', KEY = (process.env.SELLERCOMP_KEY || '').trim();
-const MOST = 98, OLD = 28 * 864e5, WAIT = +(process.env.WAIT ?? 2500);
+const MOST = 98, OLD = 56 * 864e5, WAIT = +(process.env.WAIT ?? 2500);
 if (!KEY) { console.log('No SELLERCOMP_KEY secret yet, so nothing was looked up.'); process.exit(0) }
 const cards = read('cards.json'), all = read('counts.json'), rows = read('sales.json'), now = new Date(), today = now.toISOString().slice(0, 10);
 const ago = m => { const d = new Date(now); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10) };
@@ -21,7 +21,7 @@ async function ask(c, months, tries = 0) {
   const n = full ? L.length : (b.priceByGrade || []).find(g => String(g.grade) === c.grade)?.sales || L.length; if (got.length > L.length) console.log(`${c.name}: ${got.length - L.length} possibly wrong left out: ${got.filter(x => x.possibleMismatch).map(x => String(x.saleDate).slice(0, 10) + ' $' + x.salePrice).join(', ')}`);
   return { n, L, full };
 }
-const old = c => !all[c.key] || now - new Date(all[c.key].at) > OLD, due = cards.filter(c => old(c) || !all[c.key].u || all[c.key].by !== 1).sort((a, b) => (all[a.key]?.by ? all[a.key].at : '').localeCompare(all[b.key]?.by ? all[b.key].at : '') || b.key.startsWith('lob') - a.key.startsWith('lob')); let done = 0, bad = 0;
+const old = c => !all[c.key] || now - new Date(all[c.key].at) > OLD, due = cards.filter(c => old(c) || !all[c.key].u || all[c.key].by !== 1).sort((a, b) => (all[a.key]?.by ? all[a.key].at : '').localeCompare(all[b.key]?.by ? all[b.key].at : '') || (a.more || 0) - (b.more || 0)); // never counted first, the owned ones before the missing ones let done = 0, bad = 0;
 for (const c of due) {
   try {
     const ever = await ask(c, 0), L = ever.L.sort((a, b) => a[0] < b[0] ? 1 : -1);

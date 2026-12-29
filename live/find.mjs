@@ -5,7 +5,8 @@ import fs from 'node:fs';
 const here = f => new URL(f, import.meta.url), HOST = process.env.API || 'https://api.ebay.com', ID = (process.env.EBAY_APP_ID || '').trim(), SECRET = (process.env.EBAY_CERT_ID || '').trim(), WAIT = +(process.env.WAIT ?? 300);
 if (!ID || !SECRET) { console.log('No eBay keys yet, so nothing was looked up.'); process.exit(0) }
 const mod = { exports: {} }; new Function('module', fs.readFileSync(here('../data.js'), 'utf8') + fs.readFileSync(here('../cards.js'), 'utf8'))(mod); // the app's own matching rules
-const { saleKey, saleWords, saleFits } = mod.exports, cards = JSON.parse(fs.readFileSync(here('../sales/cards.json'), 'utf8')), old = JSON.parse(fs.readFileSync(here('live.json'), 'utf8')), out = {};
+const { saleKey, saleWords, saleFits } = mod.exports, cards = ['cards', 'more'].flatMap(f => JSON.parse(fs.readFileSync(here(`../sales/${f}.json`), 'utf8'))), // more.json: cards still missing from the set
+  old = JSON.parse(fs.readFileSync(here('live.json'), 'utf8')), out = {};
 const t = await fetch(`${HOST}/identity/v1/oauth2/token`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${ID}:${SECRET}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope'), signal: AbortSignal.timeout(30000) });
 if (!t.ok) { console.log(`eBay didn’t accept the keys (error ${t.status}). Check that they are the Production ones.`); process.exit(1) }
 const token = (await t.json()).access_token; let failed = 0, found = 0, read = 0, out_ = 0;

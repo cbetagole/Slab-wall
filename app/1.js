@@ -80,7 +80,7 @@ function turned(im, q) { if (!q) return im; const w = im.naturalWidth, h = im.na
 function slab(c, small) {
   const ph = photoOf(c), img = ph ? `<img src="${esc(small ? ph.url.replace('/1600.jpg', '/240.jpg') : ph.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-t="${c.turn ?? ''}" draggable="false" style="${fitCss(ph)}">` : ''; if (ph?.k === 'slab') return `<div class="slab">${img}</div>`;
   const own = c.label == null ? '' : ` data-l="${esc(c.label)}"`, vars = c.label == null ? '' : Object.entries(labelVars(c.label, DARK)).map(([k, v]) => `;${k}:${v}`).join('');
-  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}${esc(c.co === 'Raw' ? 'Raw' : c.grade)}${popOne(c) ? `<i class="p1">${popOne(c)}</i>` : ''}</b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}</div></div></div></div>`;
+  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}${popOne(c) ? `<i class="p1">${popOne(c)}</i>` : ''}</div></div></div></div>`;
 }
 // ---------- sheets ----------
 function sheet(html, focus) { clearTimeout(byeT); dlg.classList.remove('bye'); const was = dlg.open; dlg.classList.remove('type', 'tall'); dlg.style.maxHeight = ''; dlg.innerHTML = `<div class="sh">${html}</div>`; dlg.setAttribute('aria-label', dlg.querySelector('h2')?.textContent || 'Details'); if (!was) dlg.showModal(); dlg.scrollTop = 0; dlg.querySelectorAll('[data-x]').forEach(b => b.onclick = close); if (focus) $(focus)?.focus() }
@@ -278,11 +278,11 @@ function steps(key) {
 // a card in the open set that you don't have yet: same screen, with the card itself faint
 function missing(i) {
   const S = cur(), it = S.items[i]; if (!it) return; const set = it.set || S.code || (S.cat ? S.aka : '') || '', c = { name: it.name, set, no: it.no || '', ed: '', co: '', grade: '', ghost: true }; const ph = Store.demo ? null : picFor(c); if (ph) c.photo = ph;
-  const nav = steps('miss:' + i);
+  const nav = steps('miss:' + i), want = { ...c, co: 'PSA', grade: '10', ed: set === 'LOB' ? '1st Edition' : 'Other' };
   sheet(`<div class="row"><h2>${esc(it.name)}</h2><button class="x" data-x aria-label="Close">×</button></div><div class="stage" id="st"><div class="rise"><div class="spin" id="sp"><div class="face" style="opacity:.55">${slab(c)}</div></div></div></div>${nav.html}
   <p><b>${esc([it.no ? ref(set, it.no) : it.set || S.name, it.rar].filter(Boolean).join(', '))}</b></p>${S.built && it.no === '012' ? '<p class="mute">First printings call it Trial of Hell; later ones say Trial of Nightmare.</p>' : ''}
-  <a class="btn" href="${esc(liveLink({ ...c, co: 'PSA', grade: '10', ed: S === LOBSET || set === 'LOB' ? '1st Edition' : '', rar: it.rar }))}" target="_blank" rel="noopener">Find it on eBay</a><button class="btn dk" id="ow" style="margin-top:10px">I own it</button>${S.built ? '' : '<button class="lnk del" id="dr">Take it out of this set</button>'}`);
-  nav.bind(); dressTone($('st')); tilt(); live(c);
+  <a class="btn" href="${esc(liveLink({ ...c, co: 'PSA', grade: '10', ed: S === LOBSET || set === 'LOB' ? '1st Edition' : '', rar: it.rar }))}" target="_blank" rel="noopener">Find it on eBay</a><button class="btn dk" id="ow" style="margin-top:10px;margin-bottom:18px">I own it</button>${psaPop(want).length ? sellPanel(want) + popPanel(want) : ''}<div id="sls"></div>${S.built ? '' : '<button class="lnk del" id="dr">Take it out of this set</button>'}`);
+  nav.bind(); dressTone($('st')); tilt(); live(c); popMore(); salesPanel(want, money());
   on('ow', () => { edit(null, { card: { name: it.name, no: it.no || '', set: it.set || S.code || S.name, ...(S === LOBSET ? {} : { ed: 'Other' }) } }); backTo(() => missing(i)) }); on('dr', () => { const old = JSON.parse(JSON.stringify(S)); Store.put('sets', { ...S, items: S.items.filter(x => x !== it) }); close(); render(); undo('Taken out.', () => Store.put('sets', old)) });
 }
 function detail(id) {
@@ -291,14 +291,23 @@ function detail(id) {
   sheet(`<div class="row"><h2>${esc(c.name)}</h2><button class="x" data-x aria-label="Close">×</button></div><div class="stage" id="st"><div class="rise"><div class="spin" id="sp">${many(5, i => `<i class="pl" style="--z:${i * 2.5 - 5}px"></i>`)}<i class="wl"></i><i class="wl r"></i><i class="wl t"></i><i class="wl b"></i><div class="face">${slab(c)}</div><div class="face bk"><div class="slab" ${c.label == null ? '' : `data-l="${esc(c.label)}"`}><div class="in">${money() ? `<div><small>Paid</small><b>${usd(cost(c))}</b></div><div><small>${c.sold ? 'Sold for' : 'Worth'}</small><b>${usd(c.sold ? c.sold.price : v)}</b></div><div><small>${c.sold ? 'Profit' : 'Up or down'}</small><b>${move(g)}</b></div>` : [['Grade', c.co === 'Raw' ? 'Ungraded' : c.co + ' ' + c.grade], ['Edition', c.ed === 'Other' ? '' : c.ed], ['Cert', c.cert], ['Rarity', r]].filter(x => x[1]).slice(0, 3).map(([k, t]) => `<div><small>${k}</small><b>${esc(t)}</b></div>`).join('')}<div><small>${esc(c.date ? 'Since ' + day(c.date) : '')}</small></div></div></div></div></div></div></div>${nav.html}<div class="wt top cd">${tool('shc', 'Share', IK.share)}${tool('mo', 'Edit', IK.edit)}${here ? tool('off', 'Remove', IK.off) : ''}</div>
   <p><b>${esc([ref(c.set, c.no), r, c.ed === 'Other' ? '' : c.ed].filter(Boolean).join(', '))}</b><br>${esc(c.co === 'Raw' ? 'Ungraded' : c.co + ' ' + c.grade)}${c.cert ? `, cert ${c.co === 'PSA' ? `<a href="https://www.psacard.com/cert/${encodeURIComponent(c.cert)}">${esc(c.cert)}</a>` : esc(c.cert)}` : ''}</p>${c.note && (money() || !/\$\s?\d/.test(c.note)) ? `<p>${esc(c.note)}</p>` : ''}
   ${money() && (cost(c) || last || c.sold) ? `<div class="paid">${cost(c) ? `<div><small>Paid</small><b>${usd(cost(c))}</b></div>` : ''}${last || c.sold ? `<div><small>${c.sold ? 'Sold for' : 'Worth'}</small><b>${usd(c.sold ? c.sold.price : v)}</b></div>` : ''}${cost(c) && (last || c.sold) ? `<div><small>${c.sold ? 'Profit' : 'Up or down'}</small><b>${move(g)}</b></div>` : ''}</div>` : ''}
-  ${c.sold ? `<p class="mute">Sold ${day(c.sold.date)}.</p>` : ''}${popPanel(c)}${c.sold ? '' : '<div id="sls"></div>'}`);
+  ${c.sold ? `<p class="mute">Sold ${day(c.sold.date)}.</p>` : ''}${sellPanel(c)}${popPanel(c)}${c.sold ? '' : '<div id="sls"></div>'}`);
   nav.bind(); salesPanel(c, money());
   on('off', () => { const old = Dx().walls[here.id] || here; saveWall(withIds(here, idsOf(here).filter(x => x !== id))); close(); render(); undo(`Taken off ${here.name}.`, () => saveWall(old)) });
-  on('gl', e => { const b = e.currentTarget, show = b.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.gr [data-low]').forEach(x => { x.hidden = !show }); b.setAttribute('aria-expanded', show); b.textContent = show ? 'Show fewer' : 'Show all grades' }); on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
+  popMore(); on('pop', () => popEdit(id)); on('shc', () => { share(cardShare(c, prefs.v === 'wall' ? wall() : null)); backTo(() => detail(id)) }); on('mo', () => cardMenu(id));
   dressTone($('st')); tilt(); live(c);
 }
 // ---------- past eBay sales of the open card ----------
 // The repository looks these up with CompSniper about once a month and saves them in sales/sales.json.
+// PSA's own records (counts/sales.json) come first, since they carry the slab's cert number; a sale only the eBay search found is kept beside them
+(() => {
+  const S = window.SALES, P = window.PSASALES; if (!S || !P) return; const kind = t => ({ Auction: 'auction', FixedPrice: 'buy it now', BestOffer: 'best offer' })[t] || '';
+  for (const k of Object.keys(P)) {
+    const mine = P[k].filter(x => +x[1] > 0).map(([d, v, how, where, url, cert]) => [d, v, `${where || 'Sold'}${kind(how) ? ' ' + kind(how) : ''}${cert ? ', cert ' + cert : ''}`, /\/itm\/(\d+)/.exec(url || '')?.[1] || '', 1, /^https:\/\//.test(url || '') ? url : '']);
+    const ids = new Set(mine.map(x => x[3]).filter(Boolean)), near = x => mine.some(y => Math.abs(new Date(x[0]) - new Date(y[0])) <= 2 * 864e5 && Math.abs(x[1] - y[1]) <= y[1] * .01), rest = (S[k]?.rows || []).filter(x => !ids.has(x[3]) && !near(x));
+    S[k] = { at: [S[k]?.at || '', window.COUNTS?.[k]?.at || ''].sort().at(-1), rows: [...mine, ...rest].sort((a, b) => a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0) };
+  }
+})();
 const twoYears = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return iso(d) };
 // What the sales say a card is worth: the middle price of its last five sales within a year. It takes three or more that roughly agree.
 const salesValue = S => { const y = new Date(S?.at || 0); y.setFullYear(y.getFullYear() - 1); const L = (S?.rows || []).filter(x => x[0] >= iso(y) && +x[1] > 0).slice(0, 5).map(x => +x[1]).sort((a, b) => a - b), n = L.length; return n < 3 || L[n - 1] > L[0] * 3 ? null : { n, v: Math.round((n % 2 ? L[(n - 1) / 2] : (L[n / 2 - 1] + L[n / 2]) / 2) * 100) / 100 } };
@@ -315,11 +324,11 @@ function applySales() {
 }
 function salesPanel(c, open) {
   const box = $('sls'), S = !Store.demo && window.SALES?.[saleKey(c)]; if (!box || !S) return; const g = salesValue(S);
-  const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[0] >= twoYears() && +x[1] > 0);
-  const row = x => { const t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${+x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(+x[1])}</strong>`; return `<li>${/^\d+$/.test(x[3]) ? `<a href="https://www.ebay.com/itm/${x[3]}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
+  const L = (S.rows || []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && +x[1] > 0), late = L.filter(x => x[0] >= twoYears()); let all = false;
+  const row = x => { const t = `<span><b>${esc(day(x[0]))}${x[4] > 1 ? `<i> ×${+x[4]}</i>` : ''}</b><small>${esc(x[2])}</small></span><strong>${usd(+x[1])}</strong>`; const to = x[5] || (/^\d+$/.test(x[3]) ? 'https://www.ebay.com/itm/' + x[3] : ''); return `<li>${to ? `<a href="${esc(to)}" target="_blank" rel="noopener">${t}</a>` : `<div>${t}</div>`}</li>` };
   const draw = () => {
-    if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>eBay sales</span><b>Show</b></button>'; return on('slo', () => { open = true; draw() }) }
-    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>eBay sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${L.length ? `<ul>${L.map(row).join('')}</ul>` : '<p class="mute">No matching sales in the last 2 years.</p>'}</div>`;
+    if (!open) { box.innerHTML = '<button class="poprow" id="slo"><span>Sales</span><b>Show</b></button>'; return on('slo', () => { open = true; draw() }) }
+    box.innerHTML = `<div class="paper pop sls"><div class="row"><h3>Sales</h3>${S.at ? `<small class="mute">Checked ${esc(day(S.at > iso() ? iso() : S.at))}</small>` : ''}</div>${g ? `<div class="sv"><b>${usd(g.v)}</b><small>Middle of the last ${g.n} sales</small></div>` : ''}${late.length || all ? `<ul>${(all ? L : late).map(row).join('')}</ul>` : '<p class="mute">No sales found in the last 2 years.</p>'}${L.length > late.length ? `<button class="btn dk" id="sla">${all ? 'Show last 2 years' : `Show ${L.length - late.length} older`}</button>` : ''}</div>`; if ($('sla')) on('sla', () => { all = !all; draw() });
   }; draw();
 }
 try { localStorage.removeItem('slabwall.sniper') } catch {} // the key box is gone, so is any key it kept
@@ -355,10 +364,3 @@ async function live(c) {
   const hand = { yaw: 0, pitch: 0, k: 0 }; let from = null, held = false, t = calm ? 0 : F.T * .62, last = performance.now(); const lim = (v, m) => m * Math.tanh(v / m);
   st.onpointerdown = e => { from = [e.clientX, e.clientY, hand.k > .05 ? hand.yaw : 0, hand.k > .05 ? hand.pitch : 0]; held = true; try { st.setPointerCapture(e.pointerId) } catch {} };
   st.onpointermove = e => { if (!from) return; hand.yaw = lim(from[2] + (e.clientX - from[0]) / r.width * 3.2, 1.25); hand.pitch = lim(from[3] + (e.clientY - from[1]) / r.height * 1.6, .5) }; st.onpointerup = st.onpointercancel = () => { from = null; held = false }; st.onpointerleave = null;
-  const loop = now => { if (me !== show3d.n || !show3d.cv.isConnected || !show3d.film) return; requestAnimationFrame(loop); if (document.hidden) return void (last = now); const dt = Math.min(.05, (now - last) / 1000); last = now; hand.k += ((held ? 1 : 0) - hand.k) * Math.min(1, dt * (held ? 12 : 2.6)); if (!calm) t += dt * (1 - hand.k * .9); F.frame(t, hand) }; F.frame(t, hand); requestAnimationFrame(loop); requestAnimationFrame(() => st.classList.add('on')); const T = trail(prefs.v === 'set' && c.ghost ? '' : c.id), k = T.indexOf(c.id); for (const x of [T[k + 1], T[k - 1]]) if (k >= 0 && get(x)) loadPic(photoOf(get(x)));
-}
-function tilt() {
-  const st = $('st'), sp = $('sp'); let dn = null, moved = 0, flip = 0; const set = (k, v) => sp.style.setProperty(k, v);
-  const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; set('--ry', x * 58 + 'deg'); set('--rx', -y * 40 + 'deg'); sp.querySelectorAll('.slab').forEach(s => { s.style.setProperty('--fx', 50 + x * 110 + '%'); s.style.setProperty('--fy', 50 + y * 90 + '%'); s.style.setProperty('--gx', 50 + x * 90 + '%'); s.style.setProperty('--gy', 40 + y * 90 + '%') }) };
-  st.onpointerdown = e => { dn = [e.clientX, e.clientY]; moved = 0; try { st.setPointerCapture(e.pointerId) } catch {} };
-  st.onpointermove = e => { if (dn) moved = Math.max(moved, Math.hypot(e.clientX - dn[0], e.clientY - dn[1])); if (dn && moved > 5 || !dn && e.pointerType === 'mouse') { sp.classList.add('drag'); move(e) } };
