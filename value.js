@@ -9,13 +9,14 @@ function valueHistory(cards, today) {
   return [...D.keys()].sort().map(d => { let v = 0, k = 0, n = 0, c0 = 0, pk = 0, g = 0, gk = 0, free = 0; for (const h of L) { if (!holds(h, d)) continue; const x = valOn(h, d); n++; k += h.k; if (x == null) { v += h.k; c0++ } else { v += x; pk += h.k; if (h.k) { g += x - h.k; gk += h.k } else free++ } } known ||= n > c0 && pk >= k * .9; let est = false; if (!known) { v = g = gk = free = 0; for (const h of L) { if (!holds(h, d)) continue; const x = h.vals[0]?.v; if (x == null) { v += h.k; continue } est = true; v += x; if (h.k) { g += x - h.k; gk += h.k } else free++ } } return { est, d, v: v / 100, k: k / 100, n, known, c: c0, g: g / 100, gk: gk / 100, free, events: Object.values(D.get(d)) } });
 }
 // ---------- the chart ----------
-// valueChart(host, points, {range, onRange, onScrub}) -> {set(points), range(key), destroy()}
+// opt.index names an index instead of dollars: points are {d, v} and the header shows the level and its change.
+// valueChart(host, points, {range, onRange, onScrub, ranges, index}) -> {set(points), range(key), destroy()}
 function valueChart(host, P, opt = {}) {
   const DAY = 864e5, NS = 'http://www.w3.org/2000/svg', calm = matchMedia('(prefers-reduced-motion:reduce)'), uid = 'vc' + Math.random().toString(36).slice(2, 7);
   const at = d => Date.parse(d + 'T12:00'), usd = v => '$' + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }), day = d => new Date(at(d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), cards = n => n + (n === 1 ? ' card' : ' cards');
-  const short = v => v >= 1000 ? '$' + +(v / 1000).toFixed(1) + 'k' : '$' + Math.round(v), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['All', 0]];
-  host.innerHTML = `<div class="vc"><div class="vc-h"><div class="vc-l"><span></span><span></span></div><div class="vc-b"></div><div class="vc-r"></div><div class="vc-n"></div></div><svg tabindex="0" role="slider" aria-label="Collection value over time" aria-describedby="${uid}d"></svg><p class="vc-sr" id="${uid}d"></p><div class="vc-c" role="group" aria-label="Time range"></div></div>`;
+  const short = v => opt.index ? String(Math.round(v)) : v >= 1000 ? '$' + +(v / 1000).toFixed(1) + 'k' : '$' + Math.round(v), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const RANGES = opt.ranges || [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['All', 0]];
+  host.innerHTML = `<div class="vc"><div class="vc-h"><div class="vc-l"><span></span><span></span></div><div class="vc-b"></div><div class="vc-r"></div><div class="vc-n"></div></div><svg tabindex="0" role="slider" aria-label="${opt.index ? opt.index + ' over time' : 'Collection value over time'}" aria-describedby="${uid}d"></svg><p class="vc-sr" id="${uid}d"></p><div class="vc-c" role="group" aria-label="Time range"></div></div>`;
   const q = s => host.querySelector(s), svg = q('svg'), chips = q('.vc-c'), [lab, held] = q('.vc-l').children;
   let T = [], rng = opt.range || 'All', cur = null, goal = null, hi = -1, raf = 0, W = 0, geo = null, linger = 0;
   let L = 38, R = 52; const H = 264, top = 14, base = 232;
@@ -23,7 +24,7 @@ function valueChart(host, P, opt = {}) {
   const start = m => { if (!m) return T[0]; const d = new Date(T.at(-1)); const w = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() - m); d.setDate(Math.min(w, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return Math.max(T[0], +d) };
   const nice = m => { const e = 10 ** Math.floor(Math.log10(m)), f = m / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e };
   function aim() {
-    let a = start((RANGES.find(r => r[0] === rng) || RANGES[4])[1]), b = T.at(-1); if (b - a < DAY) { a -= 3 * DAY; b += 3 * DAY } // a single day sits in the middle
+    let a = start((RANGES.find(r => r[0] === rng) || ['All', 0])[1]), b = T.at(-1); if (b - a < DAY) { a -= 3 * DAY; b += 3 * DAY } // a single day sits in the middle
     let from = T.findIndex(t => t >= a); if (from > 0 && T[from] > a) from--; const S = P.slice(from), ys = S.map(p => p.v); let hiV = Math.max(1, ...ys), lo = Math.min(...ys);
     const flat = rng === 'All' || S.length < 2 || lo < hiV * .55; if (flat) lo = 0; else { const pad = Math.max((hiV - lo) * .15, hiV * .04); lo -= pad; hiV += pad * .4 }
     const st = nice((hiV - lo) / 4), y0 = Math.floor(lo / st + 1e-9) * st, y1 = Math.ceil(hiV / st - 1e-9) * st;
@@ -43,7 +44,7 @@ function valueChart(host, P, opt = {}) {
     for (let v = g.y0; v <= g.y1 + g.st / 2; v += g.st) { const y = Y(v); if (y > top - 8 && y < base + 2) o += `<path d="M${L} ${f(y)}H${xr}" stroke="#fff" stroke-opacity="${v === g.y0 ? .16 : .07}"/>`, ax.push([y, short(v)]) }
     // worth: only where prices exist. Jumps on the day cards came or went, straight between price checks.
     const runs = [P.map((p, i) => i)]; // cards with no price yet count at cost
-    const F = runs[0]?.[0] ?? -1, real = P.findIndex(p => p.known), vPath = r => r.map((i, j) => !j ? `M${f(X(T[i]))} ${f(Y(P[i].v))}` : (P[i].events || []).some(x => x.t !== 'check') || !(P[i].events || []).length ? `H${f(X(T[i]))}V${f(Y(P[i].v))}` : `L${f(X(T[i]))} ${f(Y(P[i].v))}`).join('');
+    const F = runs[0]?.[0] ?? -1, real = P.findIndex(p => p.known), vPath = r => r.map((i, j) => !j ? `M${f(X(T[i]))} ${f(Y(P[i].v))}` : !opt.index && ((P[i].events || []).some(x => x.t !== 'check') || !(P[i].events || []).length) ? `H${f(X(T[i]))}V${f(Y(P[i].v))}` : `L${f(X(T[i]))} ${f(Y(P[i].v))}`).join('');
     const long = runs.filter(r => X(T[r.at(-1)]) - X(T[r[0]]) >= 16); // a run too short to read as a line is shown by its dot
     const gap = g.y0 > 0 ? '' : long.map(r => `<path d="${vPath(r)}V${base}H${f(X(T[r[0]]))}Z" fill="url(#${uid}v)"/>`).join('');
     o += `<g clip-path="url(#${uid}c)">${gap}${long.map(r => { const n = real < 0 ? E : real, A = r.filter(i => i <= n && i < E || i === n), B = real < 0 ? [] : r.filter(i => i >= n); return (A.length > 1 ? `<path d="${vPath(A)}" fill="none" stroke="#f1f0ed" stroke-opacity=".62" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '') + (B.length > 1 ? `<path d="${vPath(B)}" fill="none" stroke="#f1f0ed" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>` : '') }).join('')}</g>`;
@@ -65,7 +66,17 @@ function valueChart(host, P, opt = {}) {
     if (!live) { if (a) out.push(`${cards(a.ids.length)} added${a.amt != null ? ' for ' + usd(a.amt) : ''}`); if (s) out.push(`${cards(s.ids.length)} sold${s.amt != null ? ' for ' + usd(s.amt) : ''}`); if (!out.length && by('check')) out.push('Prices checked'); if (p.est) { const f = P.find(x => x.known); out.push(f ? 'at ' + new Date(at(f.d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' prices' : 'at later prices') } }
     if (!out.length && live && known.length) out.push('Prices checked ' + day(known.at(-1).d)); if (live && p.known && p.c) out.push(p.c + ' at cost'); if (live && p.known && p.free) out.push(p.free + ' with no cost, left out of the gain'); return out.join(', ');
   }
+  // an index: how far it has moved since the left edge of the graph
+  const PAST = { '1M': 'past month', '3M': 'past 3 months', '6M': 'past 6 months', '1Y': 'past year', '2Y': 'past 2 years', '5Y': 'past 5 years' };
+  function level(t) { const j = T.findIndex(x => x >= t); return j < 1 ? P[0].v : P[j - 1].v + (P[j].v - P[j - 1].v) * (t - T[j - 1]) / (T[j] - T[j - 1]) }
+  function sayIndex() {
+    const live = hi < 0, i = live ? P.length - 1 : hi, p = P[i], a = start((RANGES.find(r => r[0] === rng) || ['All', 0])[1]), k = Math.round((p.v / level(a) - 1) * 100), r = q('.vc-r'), s = new Date(a).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    lab.textContent = opt.index + (live ? '' : ', ' + day(p.d)); q('.vc-b').textContent = short(p.v); r.textContent = ''; const w = el('span', '', '');
+    if (T[i] <= a) w.append(el('em', '', 'Start of this range')); else w.append(el('span', k < 0 ? 'dn' : k ? 'up' : '', (k < 0 ? '−' : k ? '+' : '') + Math.abs(k) + '%'), el('em', '', ' ' + (live && PAST[rng] || 'since ' + s))); r.append(w);
+    svg.setAttribute('aria-valuemin', 0); svg.setAttribute('aria-valuemax', P.length - 1); svg.setAttribute('aria-valuenow', i); svg.setAttribute('aria-valuetext', `${day(p.d)}. ${opt.index} ${short(p.v)}. ${r.textContent}`); opt.onScrub?.(live ? null : p);
+  }
   function say() {
+    if (opt.index) return sayIndex();
     const live = hi < 0, i = live ? P.length - 1 : hi, p = P[i], val = p.known || p.est, f0 = from(), cut = val && f0 && opt.growth, w = cut ? opt.growth(f0, p.d, P) : { g: p.g, base: p.gk }, g = Math.abs(w.g) < .5 ? 0 : w.g, pc = Math.abs(g / (w.base || 1) * 100), sg = g < 0 ? '−' : g ? '+' : '', G = sg + usd(g) + ` (${sg}${!g ? 0 : pc >= 10 ? pc.toFixed(0) : pc.toFixed(1)}%)`;
     lab.textContent = (val ? 'Portfolio' : 'Spent') + (live ? '' : ', ' + day(p.d)); held.textContent = cards(p.n); const b = q('.vc-b'), r = q('.vc-r'); b.textContent = usd(val ? p.v : p.k); b.classList.toggle('k', !val); r.textContent = '';
     if (cut && p.d <= f0) r.append(el('em', '', 'Start of this range')); else if (cut) { const k = el('span', '', ''); k.append(el('span', g < 0 ? 'dn' : g ? 'up' : '', G), el('em', '', ' ' + (live ? { '1M': 'past month', '3M': 'past 3 months', '6M': 'past 6 months', '1Y': 'past year' }[rng] : 'since ' + new Date(at(f0)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })))); r.append(k) } else if (val) { const k = el('span', '', ''); k.append(el('em', '', 'Spent '), usd(p.k)); r.append(k); if (p.gk) r.append(el('span', g < 0 ? 'dn' : 'up', G)) } else r.append(el('em', '', p.c < p.n ? `${p.n - p.c} of ${p.n} cards priced so far` : live ? 'No market prices yet' : 'Before the first price check'));
@@ -90,7 +101,7 @@ function valueChart(host, P, opt = {}) {
   svg.onpointerup = e => { if (e.pointerType === 'mouse') return; clearTimeout(wait); if (down && !down.on) pick(near(e)); down = null; linger = setTimeout(clear, 2500) };
   svg.onpointercancel = clear; svg.onpointerleave = e => { if (e.pointerType === 'mouse') clear() }; svg.onblur = clear;
   svg.onkeydown = e => { const E = P.length - 1, lo = Math.max(0, T.findIndex(t => t >= goal.a)), i = hi < 0 ? E : hi, n = { ArrowLeft: i - 1, ArrowDown: i - 1, ArrowRight: i + 1, ArrowUp: i + 1, PageDown: i - 5, PageUp: i + 5, Home: lo, End: E }[e.key]; if (e.key === 'Escape') return clear(); if (n == null) return; e.preventDefault(); pick(clamp(n, lo, E)) };
-  function set(N) { P = N; T = P.map(p => at(p.d)); hi = -1; bar(); const e = P.at(-1), f = P.find(p => p.known); q('.vc-sr').textContent = `From ${day(P[0].d)} to ${day(e.d)} the amount spent went from ${usd(P[0].k)} to ${usd(e.k)}. ${f ? `Market prices start ${day(f.d)}; the collection is now worth ${usd(e.v)}.` : 'There are no market prices yet.'} Use the arrow keys to move through the days.`; say(); if (W) go(false) }
+  function set(N) { P = N; T = P.map(p => at(p.d)); hi = -1; bar(); const e = P.at(-1), f = P.find(p => p.known); q('.vc-sr').textContent = opt.index ? `From ${day(P[0].d)} to ${day(e.d)} the ${opt.index} went from ${short(P[0].v)} to ${short(e.v)}. Use the arrow keys to move through it.` : `From ${day(P[0].d)} to ${day(e.d)} the amount spent went from ${usd(P[0].k)} to ${usd(e.k)}. ${f ? `Market prices start ${day(f.d)}; the collection is now worth ${usd(e.v)}.` : 'There are no market prices yet.'} Use the arrow keys to move through the days.`; say(); if (W) go(false) }
   const ro = new ResizeObserver(() => { const w = svg.clientWidth; if (!w || w === W) return; W = w; go(false) }); set(P); ro.observe(svg);
   return { set, range, from, key: () => rng, destroy() { ro.disconnect(); cancelAnimationFrame(raf); clearTimeout(linger); clearTimeout(wait); host.textContent = '' } };
 }
