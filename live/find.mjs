@@ -6,7 +6,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const here = f => new URL(f, import.meta.url), HOST = process.env.API || 'https://api.ebay.com', ID = (process.env.EBAY_APP_ID || '').trim(), SECRET = (process.env.EBAY_CERT_ID || '').trim(), WAIT = +(process.env.WAIT ?? 300);
 if (!ID || !SECRET) { console.log('No eBay keys yet, so nothing was looked up.'); process.exit(0) }
 const mod = { exports: {} }; new Function('module', fs.readFileSync(here('../data.js'), 'utf8') + fs.readFileSync(here('../cards.js'), 'utf8'))(mod); // the app's own matching rules
-const { saleKey, saleWords, saleFits } = mod.exports, cards = ['cards', 'more'].flatMap(f => JSON.parse(fs.readFileSync(here(`../sales/${f}.json`), 'utf8'))), // more.json: cards still missing from the set
+const { saleKey, saleWords, saleFits, isPack } = mod.exports, cards = ['cards', 'more'].flatMap(f => JSON.parse(fs.readFileSync(here(`../sales/${f}.json`), 'utf8'))), // more.json: cards still missing from the set
   old = JSON.parse(fs.readFileSync(here('live.json'), 'utf8')), out = {};
 const t = await fetch(`${HOST}/identity/v1/oauth2/token`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${ID}:${SECRET}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope'), signal: AbortSignal.timeout(30000) });
 if (!t.ok) { console.log(`eBay didn’t accept the keys (error ${t.status}). Check that they are the Production ones.`); process.exit(1) }
@@ -32,7 +32,7 @@ async function label(urls) {
 }
 const UNTIL = Date.now() + 20 * 6e4; // labels left after twenty minutes are read on the next run
 async function facts(id, c) {
-  const lob = c.set === 'LOB'; if (seen[id]?.length >= (lob ? 7 : 5)) return seen[id];
+  const lob = c.set === 'LOB' || isPack(c); if (seen[id]?.length >= (lob ? 7 : 5)) return seen[id];
   const r = await fetch(`${HOST}/buy/browse/v1/item/get_item_by_legacy_id?legacy_item_id=${id}`, { headers: { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' }, signal: AbortSignal.timeout(30000) }); await new Promise(k => setTimeout(k, WAIT));
   if (!r.ok) { if ([401, 403, 429].includes(r.status)) { const e = new Error(`error ${r.status}`); e.stop = true; throw e } return null }
   const b = await r.json(), D = (b.conditionDescriptors || []).map(d => [d.name, (d.values || []).map(v => v.content).join(' ')]), A = (b.localizedAspects || []).map(a => [a.name, a.value]), of = n => (D.find(x => x[0] === n) || A.find(x => x[0] === n) || [])[1] || '';
@@ -42,7 +42,7 @@ async function facts(id, c) {
 // why a listing isn't this card after all; '' when nothing contradicts it
 function wrong(c, f) {
   if (!f) return ''; const [, graded, who, grade, lang, , says] = f, n = /\d+(\.\d)?/.exec(grade)?.[0];
-  return graded === 0 ? 'not graded' : who && COMPANY[c.co] && !COMPANY[c.co].test(who) ? `graded by ${who}` : n && n !== String(c.grade) ? `grade ${grade}` : lang && (!/english/i.test(lang) || /asia|austral|europ/i.test(lang) && !/asian|europ/i.test(c.ed)) ? lang : c.set === 'LOB' && says && says !== 'ok' && !(/asian/i.test(c.ed) && /asian/i.test(says)) && !(/europ/i.test(c.ed) && /europ/i.test(says)) && !(c.co === 'BGS' && /beckett/i.test(says)) && !(c.co === 'CGC' && /cgc/i.test(says)) ? `the label says ${says}` : '';
+  return graded === 0 && !isPack(c) ? 'not graded' : who && COMPANY[c.co] && !COMPANY[c.co].test(who) ? `graded by ${who}` : n && n !== String(c.grade) ? `grade ${grade}` : lang && (!/english/i.test(lang) || /asia|austral|europ/i.test(lang) && !/asian|europ/i.test(c.ed)) ? lang : (c.set === 'LOB' || isPack(c)) && says && says !== 'ok' && !(/asian/i.test(c.ed) && /asian/i.test(says)) && !(/europ/i.test(c.ed) && /europ/i.test(says)) && !(c.co === 'BGS' && /beckett/i.test(says)) && !(c.co === 'CGC' && /cgc/i.test(says)) ? `the label says ${says}` : '';
 }
 // every open listing that is exactly this card: [price, shipping, title, item number, has a Buy It Now price]
 async function ask(c, wide) {
@@ -62,7 +62,7 @@ async function ask(c, wide) {
 }
 for (const c of cards) {
   const k = saleKey(c);
-  try { const all = [...new Map([...await ask(c, false), ...(c.no ? await ask(c, true) : [])].map(x => [x[3], x])).values()], L = []; all.sort((a, b) => a[0] - b[0]); const slabs = new Set(); for (const x of all) { const f = await facts(x[3], c), no = wrong(c, f) || (f?.[5] && slabs.has(f[5]) ? 'the same slab listed twice' : ''); if (f?.[5]) slabs.add(f[5]); x[5] = f?.[6] === 'ok' ? 0 : 1; read++; if (!no && x[5] && c.set === 'LOB') console.log(`label not readable: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`); if (no) { out_ += 1; console.log(`left out, ${no}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } else { L.push(x); if (!f || f[1] !== 1 || !f[2] || !f[3]) console.log(`not confirmed ${JSON.stringify(f)}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } } const low = L.filter(x => x[4]).sort((a, b) => a[0] + (a[1] || 0) - b[0] - (b[1] || 0))[0]; out[k] = { at: new Date().toISOString().slice(0, 16) + 'Z', n: L.length, low: low ? [...low.slice(0, 4), ...(low[5] && c.set === 'LOB' ? [1] : [])] : null }; if (L.length) found++; failed = 0 }
+  try { const all = [...new Map([...await ask(c, false), ...(c.no ? await ask(c, true) : [])].map(x => [x[3], x])).values()], L = []; all.sort((a, b) => a[0] - b[0]); const slabs = new Set(); for (const x of all) { const f = await facts(x[3], c), no = wrong(c, f) || (f?.[5] && slabs.has(f[5]) ? 'the same slab listed twice' : ''); if (f?.[5]) slabs.add(f[5]); x[5] = f?.[6] === 'ok' ? 0 : 1; read++; if (!no && x[5] && c.set === 'LOB') console.log(`label not readable: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`); if (no) { out_ += 1; console.log(`left out, ${no}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } else { L.push(x); if (!f || f[1] !== 1 || !f[2] || !f[3]) console.log(`not confirmed ${JSON.stringify(f)}: ${c.name}, ${x[0]}, ${x[2]}, ${x[3]}`) } } const low = L.filter(x => x[4]).sort((a, b) => a[0] + (a[1] || 0) - b[0] - (b[1] || 0))[0]; out[k] = { at: new Date().toISOString().slice(0, 16) + 'Z', n: L.length, low: low ? [...low.slice(0, 4), ...(low[5] && (c.set === 'LOB' || isPack(c)) ? [1] : [])] : null }; if (L.length) found++; failed = 0 }
   catch (e) { if (old[k]) out[k] = old[k]; console.log(`${c.name}: ${e.message}`); if (e.stop || ++failed >= 4) { console.log(e.stop ? 'eBay refused the search. The keys may still need approval, or today’s searches are used up.' : 'eBay isn’t answering, so it stopped.'); for (const x of cards) out[saleKey(x)] ||= old[saleKey(x)]; process.exitCode = 1; break } }
 }
 fs.writeFileSync(here('live.json'), '{\n' + Object.keys(out).filter(k => out[k]).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(out[k])).join(',\n') + '\n}\n');

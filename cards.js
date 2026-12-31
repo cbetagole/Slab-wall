@@ -281,7 +281,10 @@ function dealOut(reads, groups) {
 const FAKES = ['proxy', 'orica', 'custom', 'reprint'];
 const codeWords = (set, no) => `(${set}-${no},${set}${no})`;
 const leaveOut = (q, skip) => { let out = []; for (const w of new Set(skip)) if (`${q} -(${[...out, w].join(',')})`.length <= 100) out.push(w); return out.length ? `${q} -(${out.join(',')})` : q };
+// the sealed Legend of Blue Eyes pack, graded by PSA
+const isPack = c => c.set === 'LOB Pack';
 function soldQuery(c) {
+  if (isPack(c)) return leaveOut(`legend blue eyes pack ${c.co === 'Raw' ? '' : `"${c.co} ${c.grade}" `}${/^1st/.test(c.ed || '') ? '1st' : ''}`.trim(), ['25th', 'asian', 'european', 'box', 'blister', 'korean', 'empty', ...(c.ed === 'Unlimited' ? ['1st'] : [])]);
   const set = String(c.set || ''), no = String(c.no || '').replace(/^#/, ''), coded = /^(?=.*[A-Z])[A-Z0-9]{2,6}$/.test(set) && no, raw = c.co === 'Raw', ed = c.ed || '', far = /asian/i.test(ed) ? ['asian', 'A'] : /european/i.test(ed) ? ['european', 'E'] : null, first = /^1st/.test(ed), old = /25th|anniversary/i.test(set + c.name);
   const lob = set === 'LOB', full = String(c.name || '').replace(/^[^:]*:\s*/, '').replace(/\s#\d+$/, '').replace(/^the\s/i, '').replace(/[&,"()!?/#]/g, ' ').replace(/\s+/g, ' ').trim(), name = full.split(' ').filter(w => !/^(the|of|a|an|and)$/i.test(w)).join(' ');
   // sellers copy the grading label, which leaves the set letters off promos: "#EN001", "#001"
@@ -306,7 +309,7 @@ const saleKind = c => c.set === 'LOB' ? '' : (/\b(secret|ultra)\b/i.exec((c.rar 
 // one saved list per card, printing and grade, shared by every copy of it
 const saleKey = c => [c.set || 'x', c.no || norm(c.name), c.ed || '', c.co, c.grade || '', saleKind(c)].join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120);
 // every word has to be in the title; the strict checking happens in saleFits
-const saleWords = (c, wide) => [plainName(c), wide ? '' : c.no || '', c.co === 'Raw' ? '' : `${c.co} ${c.grade || ''}`, /^1st/.test(c.ed || '') ? '1st' : '', wide && !c.no ? c.set || '' : ''].join(' ').replace(/\s+/g, ' ').trim();
+const saleWords = (c, wide) => isPack(c) ? `blue eyes pack ${c.co} ${c.grade} 1st` : [plainName(c), wide ? '' : c.no || '', c.co === 'Raw' ? '' : `${c.co} ${c.grade || ''}`, /^1st/.test(c.ed || '') ? '1st' : '', wide && !c.no ? c.set || '' : ''].join(' ').replace(/\s+/g, ' ').trim();
 function saleFits(c, title) {
   const t = ' ' + norm(title) + ' ', flat = t.replace(/#/g, ' ').replace(/\s+/g, ' '), g = gradeOf(title), set = String(c.set || ''), no = String(c.no || ''), ed = c.ed || '', kind = saleKind(c), coded = /^(?=.*[A-Z])[A-Z0-9]{2,6}$/.test(set);
   if (c.co === 'Raw' ? /\b(psa|bgs|cgc|sgc|beckett)\b/.test(flat) : !g || g.co !== c.co || String(g.grade) !== String(c.grade)) return false;
@@ -318,6 +321,8 @@ function saleFits(c, title) {
   if (set === 'JMP' && /ultimate edition/.test(flat)) return false; // PSA counts the 2006 printing separately
   if ((flat.match(/\b(psa|bgs|cgc|sgc) ?\d/g) || []).length > 1 && /[&+]|\band\b/i.test(title)) return false; // two slabs in one listing
   if (/25th|anniversary|quarter century/.test(flat) && !/25th|anniversary/i.test(set + c.name)) return false;
+  if (isPack(c)) return /\bpack\b/.test(flat) && /\blob\b|\blegend\b/.test(flat) && /\bblue ?eyes\b|\blob\b/.test(flat) && /\b(1st|first ed)/.test(flat) === /^1st/.test(ed) && !/\b(unlimited|box|blister|tin|deck|case|packs|pack (fresh|pulled)|asian|korean|eu|uk|europe|european|aus|australian?|oceanic)\b/.test(flat) && !/\blob\W*(en|e|a)?\d{3}\b|#\s*\d{3}\b/i.test(title);
+  if (set === 'LOB' && /\bbooster\b|\b(foil|sealed) pack\b/.test(flat)) return false; // a sealed pack named after its cover card
   if (!norm(plainName(c)).replace(/#/g, '').split(' ').every(w => flat.includes(' ' + w + ' ') || flat.replace(/ /g, '').includes(w) && w.length > 4)) return false;
   const e = edOf(title), first = /\b(1st|first ed)/.test(flat);
   if (/Asian/.test(ed) ? !/Asian/.test(e) : /European/.test(ed) ? !/European/.test(e) : /Asian|European/.test(e)) return false;
@@ -339,4 +344,4 @@ function readSales(p) {
   return out;
 }
 const joinSales = (a, b) => { const seen = new Set(), k = r => r[3] ? r[3] + r[0] : r.slice(0, 3).join('|'); return [...a, ...b].filter(r => !seen.has(k(r)) && seen.add(k(r))).sort((x, y) => x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0).slice(0, 400) };
-if (typeof module !== 'undefined') module.exports = { readJson, readXlsx, tidy, saleKey, saleWords, saleFits, readSales, joinSales, soldQuery, soldLink, tightQuery, GUIDES, guideOf, withGuide, withVal, groupFor, dealOut, matchFile, unzip, parseCSV, readSheet, sortImport, ymd, parseList, listText, fills, identifyIn, findCards, nick, alike, fold, nkey, rawNo, identify, gradeOf, traps, edOf, huntMatch, parseAlerts, parseLink, cost, worth, profit, history, csv };
+if (typeof module !== 'undefined') module.exports = { isPack, readJson, readXlsx, tidy, saleKey, saleWords, saleFits, readSales, joinSales, soldQuery, soldLink, tightQuery, GUIDES, guideOf, withGuide, withVal, groupFor, dealOut, matchFile, unzip, parseCSV, readSheet, sortImport, ymd, parseList, listText, fills, identifyIn, findCards, nick, alike, fold, nkey, rawNo, identify, gradeOf, traps, edOf, huntMatch, parseAlerts, parseLink, cost, worth, profit, history, csv };
