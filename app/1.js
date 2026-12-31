@@ -25,6 +25,7 @@ const nset = c => norm(c.set || '');
 // one shape for every set, built in or yours: {id, name, code, color, items:[{no, name, rar, set}]}
 // the sealed 1st Edition pack: PSA grades one, with the one wrapper sold in North America
 const PACKSET = { id: 'lobpack', name: 'LOB 1st Edition Pack', code: 'LOB Pack', built: true, items: [{ no: '', name: 'Legend of Blue Eyes Pack', rar: '' }] };
+const PACK10 = { co: 'PSA', grade: '10', ed: '1st Edition' };
 const edIn = set => set === 'LOB' || isPack({ set }) ? '1st Edition' : 'Other';
 const LOBSET = { id: 'LOB', name: 'Legend of Blue Eyes', code: 'LOB', built: true, items: LOB.map(r => ({ no: r[0], name: r[1], rar: RAR[r[4]] })) };
 // ---------- card lists: every English Yu-Gi-Oh and Pokemon set, loaded the first time they're needed ----------
@@ -280,7 +281,7 @@ function steps(key) {
 }
 // a card in the open set that you don't have yet: same screen, with the card itself faint
 function missing(i) {
-  const S = cur(), it = S.items[i]; if (!it) return; const set = it.set || S.code || (S.cat ? S.aka : '') || '', c = { name: it.name, set, no: it.no || '', ed: '', co: '', grade: '', ghost: true }; const ph = Store.demo ? null : picFor(c); if (ph) c.photo = ph;
+  const S = cur(), it = S.items[i]; if (!it) return; const set = it.set || S.code || (S.cat ? S.aka : '') || '', c = { name: it.name, set, no: it.no || '', ed: '', co: '', grade: '', ghost: true, ...(isPack({ set }) ? PACK10 : {}) }; const ph = Store.demo ? null : picFor(c); if (ph) c.photo = ph;
   const nav = steps('miss:' + i), want = { ...c, co: 'PSA', grade: '10', ed: edIn(set) };
   sheet(`<div class="row"><h2>${esc(it.name)}</h2><button class="x" data-x aria-label="Close">×</button></div><div class="stage" id="st"><div class="rise"><div class="spin" id="sp"><div class="face" style="opacity:.55">${slab(c)}</div></div></div></div>${nav.html}
   <p><b>${esc([it.no ? ref(set, it.no) : it.set || S.name, it.rar].filter(Boolean).join(', '))}</b></p>${S.built && it.no === '012' ? '<p class="mute">First printings call it Trial of Hell; later ones say Trial of Nightmare.</p>' : ''}

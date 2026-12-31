@@ -189,7 +189,7 @@ V.set = () => {
   M.querySelectorAll('.pk').forEach(p => p.onclick = pk);
 };
 const ghost = (S, it) => { const id = Store.demo ? '' : picMap()[pkey(it.set || S.code, it.no)]; return id ? `<img src="/_blob/${esc(id)}" alt="" loading="lazy">` : '' };
-const pocket = (S, i, O) => { const it = S.items[i], L = O[i]; return L.length ? `<button class="pk" data-c="${L[0].id}">${slab(L[0])}<span>${esc(it.name)}${L.length > 1 ? `\u00a0×${L.length}` : ''}</span></button>` : `<button class="pk" data-i="${i}" data-n="${esc(it.no)}">${(g => !Store.demo && photoOf(g) ? `<div class="miss">${slab(g)}</div>` : "")({ name: it.name, set: it.set || S.code || "", no: it.no || "", ed: "", co: "", grade: "" }) || `<div class="hole">${ghost(S, it)}<b>${esc(it.no || '?')}</b></div>`}<span>${esc(it.name)}</span></button>` };
+const pocket = (S, i, O) => { const it = S.items[i], L = O[i]; return L.length ? `<button class="pk" data-c="${L[0].id}">${slab(L[0])}<span>${esc(it.name)}${L.length > 1 ? `\u00a0×${L.length}` : ''}</span></button>` : `<button class="pk" data-i="${i}" data-n="${esc(it.no)}">${(g => !Store.demo && photoOf(g) ? `<div class="miss">${slab(g)}</div>` : "")({ name: it.name, set: it.set || S.code || "", no: it.no || "", ed: "", co: "", grade: "", ghost: 1, ...(isPack({ set: it.set || S.code }) ? PACK10 : {}) }) || `<div class="hole">${ghost(S, it)}<b>${esc(it.no || '?')}</b></div>`}<span>${esc(it.name)}</span></button>` };
 function pk(e) { const b = e.currentTarget; b.dataset.c ? detail(b.dataset.c) : missing(+b.dataset.i) }
 // aka: the set name printed on your cards, kept when a set without a code is renamed
 // S: a saved set being edited, or null. w.x: the unsaved draft, kept while you pick or add cards. w.auto: the set from your cards it started as.
@@ -260,4 +260,3 @@ const vlHtml = () => `<section class="vlist" id="vlist"><div class="row"><h2>Car
 const vlStuck = () => { const e = $('vlmark'); if (!e) return; const up = e.getBoundingClientRect().top < 0; $('vlist').classList.toggle('stuck', up); if (!up) $('vlrows').classList.remove('hold') }; addEventListener('scroll', vlStuck, { passive: true });
 function vlStart(cards, ctx) {
   vlCards = cards; vlX = { today: iso(), wall: new Set(), dup: dupIds(cards), ...ctx }; vlNodes = new Map(); vlDraw(); const q = $('vlq');
-  q.oninput = () => vlSet({ ...vl, q: q.value }); q.onfocus = () => { if (!small.matches) return; $('vlrows').classList.add('hold'); setTimeout(() => { const y = $('vlmark')?.getBoundingClientRect().top; if (y > 0) scrollTo({ top: Math.ceil(scrollY + y) + 1, behavior: calm ? 'auto' : 'smooth' }) }, 60) }; q.onkeydown = e => { if (e.key === 'Enter') q.blur() }; $('vlx').onclick = () => { q.value = ''; vlSet({ ...vl, q: '' }); q.focus({ preventScroll: true }) };
