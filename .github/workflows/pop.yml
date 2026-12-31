@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: [pop/sets.json, pop/find.mjs]
   schedule:
-    - cron: '52 8 * * 1' # Mondays; only sets last read four weeks ago or more are read again
+    - cron: '52 8 * * *' # daily, so it picks up when the month's searches come back; only sets last read four weeks ago or more are read again
 concurrency: pop
 permissions:
   contents: write
@@ -21,5 +21,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pop/pop.json
+          git add pop
           git diff --cached --quiet || (git commit -m "Update PSA pop" && git pull --rebase && git push)

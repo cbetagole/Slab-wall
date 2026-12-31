@@ -6,6 +6,8 @@ const here = f => new URL(f, import.meta.url), read = f => JSON.parse(fs.readFil
 const MOST = 98, OLD = 56 * 864e5, WAIT = +(process.env.WAIT ?? 2500);
 if (!KEY) { console.log('No SELLERCOMP_KEY secret yet, so nothing was looked up.'); process.exit(0) }
 const cards = read('cards.json'), all = read('counts.json'), rows = read('sales.json'), now = new Date(), today = now.toISOString().slice(0, 10);
+// the sealed pack joins once pop/find.mjs has PSA's number for it
+try { const spec = read('../pop/found.json')['LOB Pack-1st']; if (spec) cards.unshift({ key: 'lob-pack-legend-of-blue-eyes-pack-1st-edition-psa-10', name: 'Legend of Blue Eyes Pack', spec, grade: '10' }) } catch {}
 const ago = m => { const d = new Date(now); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10) };
 let used = 0, left = null; class Stop extends Error {}
 async function ask(c, months, tries = 0) {
