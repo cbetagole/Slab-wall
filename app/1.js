@@ -23,6 +23,9 @@ let mcpReady; const capMcp = Promise.race([new Promise(r => mcpReady = r), new P
 const ATT = { DARK: '#2d2937', LIGHT: '#838990', EARTH: '#4b4037', WATER: '#2b3d4c', FIRE: '#5a332d', WIND: '#33463e', S: '#274540', T: '#4a2d3a' }, PLAIN = ['#33383d', '#3d3834', '#2f3a38', '#393441', '#40362f', '#2f3745'];
 const nset = c => norm(c.set || '');
 // one shape for every set, built in or yours: {id, name, code, color, items:[{no, name, rar, set}]}
+// the sealed 1st Edition pack: PSA grades one, with the one wrapper sold in North America
+const PACKSET = { id: 'lobpack', name: 'LOB 1st Edition Pack', code: 'LOB Pack', built: true, items: [{ no: '', name: 'Legend of Blue Eyes Pack', rar: '' }] };
+const edIn = set => set === 'LOB' || isPack({ set }) ? '1st Edition' : 'Other';
 const LOBSET = { id: 'LOB', name: 'Legend of Blue Eyes', code: 'LOB', built: true, items: LOB.map(r => ({ no: r[0], name: r[1], rar: RAR[r[4]] })) };
 // ---------- card lists: every English Yu-Gi-Oh and Pokemon set, loaded the first time they're needed ----------
 const Lists = (() => {
@@ -46,11 +49,11 @@ const Lists = (() => {
 })();
 const mine = () => Store.list('sets').filter(S => S.items).sort((a, b) => a.at - b.at);
 // built-in sets you own something from; a checklist of your own for the same set takes over
-const packs = () => { const M1 = mine(), own = new Set(held().map(c => norm(c.set || ''))); return PACKS.filter(P => P.codes.some(k => own.has(norm(k))) && !M1.some(S => (!S.cat || S.items.length >= P.items.length) && P.codes.some(k => norm(S.code) === norm(k)) || norm(S.name) === norm(P.name))) }, extra = () => [...packs(), ...mine()], sets = () => [LOBSET, ...extra()];
+const packs = () => { const M1 = mine(), own = new Set(held().map(c => norm(c.set || ''))); return PACKS.filter(P => P.codes.some(k => own.has(norm(k))) && !M1.some(S => (!S.cat || S.items.length >= P.items.length) && P.codes.some(k => norm(S.code) === norm(k)) || norm(S.name) === norm(P.name))) }, extra = () => [...packs(), ...mine()], sets = () => [LOBSET, PACKSET, ...extra()];
 let facts = null; // card -> set item, rebuilt on every render
 function info(c) {
   if (c.set === 'LOB' && BYNO[c.no]) return { ...BYNO[c.no], rl: RAR[BYNO[c.no].rar], S: LOBSET };
-  if (!facts) { facts = new Map(); for (const S of [...mine(), ...PACKS]) for (const it of S.items) for (const n of it.set ? [it.set] : [S.code, S.name, S.aka]) if (n) { const p = norm(n) + '|'; for (const k of [it.no && p + '#' + nkey(it.no), p + norm(it.name)]) if (k && !facts.has(k)) facts.set(k, { S, it }) } }
+  if (!facts) { facts = new Map(); for (const S of [...mine(), PACKSET, ...PACKS]) for (const it of S.items) for (const n of it.set ? [it.set] : [S.code, S.name, S.aka]) if (n) { const p = norm(n) + '|'; for (const k of [it.no && p + '#' + nkey(it.no), p + norm(it.name)]) if (k && !facts.has(k)) facts.set(k, { S, it }) } }
   const p = nset(c) + '|', f = c.no && facts.get(p + '#' + nkey(c.no)) || facts.get(p + norm(c.name)); return f ? { rl: c.rar || f.it.rar, S: f.S, kind: '', attr: '' } : { rl: c.rar, kind: '', attr: '' };
 }
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
@@ -69,16 +72,18 @@ const PCPICS = 'https://storage.googleapis.com/images.pricecharting.com/', okPic
 const OLDSET = { MRD: 'MRD', 'METAL RAIDERS': 'MRD', MRL: 'MRL', 'MAGIC RULER': 'MRL', SRL: 'MRL', 'SPELL RULER': 'MRL' };
 const picNo = c => { const s = OLDSET[String(c.set).toUpperCase()], m = s && /^(E|EN)?0*(\d{1,3})$/i.exec(c.no); return !m || s === 'MRL' && /^E$/i.test(m[1] || '') && +m[2] > 102 ? c.set + '-' + c.no : s + '-' + m[2].padStart(3, '0') }; // the European Spell Ruler has other cards from 103 on
 const hashOf = c => window.PICTURES?.[c.pc] || (c.set && c.no && window.PICTURES?.[picNo(c)]) || ''; // by PriceCharting id, or by printed number
-const photoOf = c => c.photo && okPic(c.photo.url) ? c.photo : hashOf(c) ? { url: PCPICS + hashOf(c) + '/1600.jpg', k: 'card', z: 1, px: 50, py: 50 } : null;
+const photoOf = c => c.photo && okPic(c.photo.url) ? c.photo : hashOf(c) ? { url: PCPICS + hashOf(c) + '/1600.jpg', k: 'card', z: 1, px: 50, py: 50 } : isPack(c) ? { url: PACKPIC, k: 'card', z: 1, px: 50, py: 50 } : null;
+// the North American wrapper, from Yugipedia
+const PACKPIC = 'https://img.yugipedia.com/thumb/a/ab/LOB-BoosterNA.png/640px-LOB-BoosterNA.png';
 // some pictures only come in the small size; if neither loads, the plain card shows
-document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.slab')) return; if (/\/1600\.jpg$/.test(i.src)) i.src = i.src.replace('/1600.jpg', '/240.jpg'); else i.style.visibility = 'hidden' }, true);
+document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.slab')) return; if (/\/1600\.jpg$/.test(i.src)) i.src = i.src.replace('/1600.jpg', '/240.jpg'); else if (i.src === PACKPIC) i.src = viaWsrv(PACKPIC); else if (i.closest('.pack')) i.outerHTML = '<span>LOB</span>'; else i.style.visibility = 'hidden' }, true);
 const quarter = (w, h, turn) => turn ?? (w > h * 1.05 ? 3 : 0); // quarter turns to the right
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.slab .card')) return; const q = quarter(i.naturalWidth, i.naturalHeight, i.dataset.t === '' || i.dataset.t == null ? undefined : +i.dataset.t); if (q) i.classList.add('t' + q) }, true);
 function turned(im, q) { if (!q) return im; const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = q % 2 ? h : w; cv.height = q % 2 ? w : h; const x = cv.getContext('2d'); x.translate(cv.width / 2, cv.height / 2); x.rotate(q * Math.PI / 2); x.drawImage(im, -w / 2, -h / 2); cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; return cv }
 function slab(c, small) {
   const ph = photoOf(c), img = ph ? `<img src="${esc(small ? ph.url.replace('/1600.jpg', '/240.jpg') : ph.url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-t="${c.turn ?? ''}" draggable="false" style="${fitCss(ph)}">` : ''; if (ph?.k === 'slab') return `<div class="slab">${img}</div>`;
   const own = c.label == null ? '' : ` data-l="${esc(c.label)}"`, vars = c.label == null ? '' : Object.entries(labelVars(c.label, DARK)).map(([k, v]) => `;${k}:${v}`).join('');
-  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}${popOne(c) ? `<i class="p1">${popOne(c)}</i>` : ''}</div></div></div></div>`;
+  return `<div class="slab"${own} style="--a:${tone(c)}${vars}"><div class="in"><div class="lab"><span><em>${esc(c.name)}</em><small>${esc(setLine(c))}</small></span><b>${c.co === 'Raw' ? '' : `<i>${esc(c.co)}</i>`}<u>${esc(c.co === 'Raw' ? 'Raw' : c.grade)}</u></b></div><div class="art"><div class="card${isPack(c) ? ' pack' : ''}">${ph ? img : `<span>${esc(mark(c))}</span>${shiny(c) ? '<div class="foil"></div>' : ''}`}${popOne(c) ? `<i class="p1">${popOne(c)}</i>` : ''}</div></div></div></div>`;
 }
 // ---------- sheets ----------
 function sheet(html, focus) { clearTimeout(byeT); dlg.classList.remove('bye'); const was = dlg.open; dlg.classList.remove('type', 'tall'); dlg.style.maxHeight = ''; dlg.innerHTML = `<div class="sh">${html}</div>`; dlg.setAttribute('aria-label', dlg.querySelector('h2')?.textContent || 'Details'); if (!was) dlg.showModal(); dlg.scrollTop = 0; dlg.querySelectorAll('[data-x]').forEach(b => b.onclick = close); if (focus) $(focus)?.focus() }
@@ -276,12 +281,12 @@ function steps(key) {
 // a card in the open set that you don't have yet: same screen, with the card itself faint
 function missing(i) {
   const S = cur(), it = S.items[i]; if (!it) return; const set = it.set || S.code || (S.cat ? S.aka : '') || '', c = { name: it.name, set, no: it.no || '', ed: '', co: '', grade: '', ghost: true }; const ph = Store.demo ? null : picFor(c); if (ph) c.photo = ph;
-  const nav = steps('miss:' + i), want = { ...c, co: 'PSA', grade: '10', ed: set === 'LOB' ? '1st Edition' : 'Other' };
+  const nav = steps('miss:' + i), want = { ...c, co: 'PSA', grade: '10', ed: edIn(set) };
   sheet(`<div class="row"><h2>${esc(it.name)}</h2><button class="x" data-x aria-label="Close">×</button></div><div class="stage" id="st"><div class="rise"><div class="spin" id="sp"><div class="face" style="opacity:.55">${slab(c)}</div></div></div></div>${nav.html}
   <p><b>${esc([it.no ? ref(set, it.no) : it.set || S.name, it.rar].filter(Boolean).join(', '))}</b></p>${S.built && it.no === '012' ? '<p class="mute">First printings call it Trial of Hell; later ones say Trial of Nightmare.</p>' : ''}
-  <a class="btn" href="${esc(liveLink({ ...c, co: 'PSA', grade: '10', ed: S === LOBSET || set === 'LOB' ? '1st Edition' : '', rar: it.rar }))}" target="_blank" rel="noopener">Find it on eBay</a><button class="btn dk" id="ow" style="margin-top:10px;margin-bottom:18px">I own it</button>${psaPop(want).length ? sellPanel(want) + popPanel(want) : ''}<div id="sls"></div>${S.built ? '' : '<button class="lnk del" id="dr">Take it out of this set</button>'}`);
+  <a class="btn" href="${esc(liveLink({ ...c, co: 'PSA', grade: '10', ed: S === LOBSET || edIn(set) === '1st Edition' ? '1st Edition' : '', rar: it.rar }))}" target="_blank" rel="noopener">Find it on eBay</a><button class="btn dk" id="ow" style="margin-top:10px;margin-bottom:18px">I own it</button>${sellPanel(want)}${psaPop(want).length ? popPanel(want) : ''}<div id="sls"></div>${S.built ? '' : '<button class="lnk del" id="dr">Take it out of this set</button>'}`);
   nav.bind(); dressTone($('st')); tilt(); live(c); popMore(); salesPanel(want, money());
-  on('ow', () => { edit(null, { card: { name: it.name, no: it.no || '', set: it.set || S.code || S.name, ...(S === LOBSET ? {} : { ed: 'Other' }) } }); backTo(() => missing(i)) }); on('dr', () => { const old = JSON.parse(JSON.stringify(S)); Store.put('sets', { ...S, items: S.items.filter(x => x !== it) }); close(); render(); undo('Taken out.', () => Store.put('sets', old)) });
+  on('ow', () => { edit(null, { card: { name: it.name, no: it.no || '', set: it.set || S.code || S.name, ...(S === LOBSET ? {} : { ed: edIn(set) }) } }); backTo(() => missing(i)) }); on('dr', () => { const old = JSON.parse(JSON.stringify(S)); Store.put('sets', { ...S, items: S.items.filter(x => x !== it) }); close(); render(); undo('Taken out.', () => Store.put('sets', old)) });
 }
 function detail(id) {
   applySales();
@@ -361,7 +366,3 @@ async function live(c) {
   const hand = { yaw: 0, pitch: 0, k: 0 }; let from = null, held = false, t = calm ? 0 : F.T * .62, last = performance.now(); const lim = (v, m) => m * Math.tanh(v / m);
   st.onpointerdown = e => { from = [e.clientX, e.clientY, hand.k > .05 ? hand.yaw : 0, hand.k > .05 ? hand.pitch : 0]; held = true; try { st.setPointerCapture(e.pointerId) } catch {} };
   st.onpointermove = e => { if (!from) return; hand.yaw = lim(from[2] + (e.clientX - from[0]) / r.width * 3.2, 1.25); hand.pitch = lim(from[3] + (e.clientY - from[1]) / r.height * 1.6, .5) }; st.onpointerup = st.onpointercancel = () => { from = null; held = false }; st.onpointerleave = null;
-  const loop = now => { if (me !== show3d.n || !show3d.cv.isConnected || !show3d.film) return; requestAnimationFrame(loop); if (document.hidden) return void (last = now); const dt = Math.min(.05, (now - last) / 1000); last = now; hand.k += ((held ? 1 : 0) - hand.k) * Math.min(1, dt * (held ? 12 : 2.6)); if (!calm) t += dt * (1 - hand.k * .9); F.frame(t, hand) }; F.frame(t, hand); requestAnimationFrame(loop); requestAnimationFrame(() => st.classList.add('on')); const T = trail(prefs.v === 'set' && c.ghost ? '' : c.id), k = T.indexOf(c.id); for (const x of [T[k + 1], T[k - 1]]) if (k >= 0 && get(x)) loadPic(photoOf(get(x)));
-}
-function tilt() {
-  const st = $('st'), sp = $('sp'); let dn = null, moved = 0, flip = 0; const set = (k, v) => sp.style.setProperty(k, v);

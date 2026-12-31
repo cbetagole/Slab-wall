@@ -1,3 +1,7 @@
+  const loop = now => { if (me !== show3d.n || !show3d.cv.isConnected || !show3d.film) return; requestAnimationFrame(loop); if (document.hidden) return void (last = now); const dt = Math.min(.05, (now - last) / 1000); last = now; hand.k += ((held ? 1 : 0) - hand.k) * Math.min(1, dt * (held ? 12 : 2.6)); if (!calm) t += dt * (1 - hand.k * .9); F.frame(t, hand) }; F.frame(t, hand); requestAnimationFrame(loop); requestAnimationFrame(() => st.classList.add('on')); const T = trail(prefs.v === 'set' && c.ghost ? '' : c.id), k = T.indexOf(c.id); for (const x of [T[k + 1], T[k - 1]]) if (k >= 0 && get(x)) loadPic(photoOf(get(x)));
+}
+function tilt() {
+  const st = $('st'), sp = $('sp'); let dn = null, moved = 0, flip = 0; const set = (k, v) => sp.style.setProperty(k, v);
   const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; set('--ry', x * 58 + 'deg'); set('--rx', -y * 40 + 'deg'); sp.querySelectorAll('.slab').forEach(s => { s.style.setProperty('--fx', 50 + x * 110 + '%'); s.style.setProperty('--fy', 50 + y * 90 + '%'); s.style.setProperty('--gx', 50 + x * 90 + '%'); s.style.setProperty('--gy', 40 + y * 90 + '%') }) };
   st.onpointerdown = e => { dn = [e.clientX, e.clientY]; moved = 0; try { st.setPointerCapture(e.pointerId) } catch {} };
   st.onpointermove = e => { if (dn) moved = Math.max(moved, Math.hypot(e.clientX - dn[0], e.clientY - dn[1])); if (dn && moved > 5 || !dn && e.pointerType === 'mouse') { sp.classList.add('drag'); move(e) } };
@@ -50,19 +54,19 @@ function popNew(c) {
 // the eBay search for this card, on sale now, cheapest first, with eBay's own filters for the grading company and grade
 const GRADER = { PSA: 'Professional Sports Authenticator (PSA)' }, twice = s => encodeURIComponent(encodeURIComponent(s));
 // eBay's own filters handle the company and grade, so the words are spent on lookalikes instead: other printings, and slabs from other companies sold as PSA
-const saleUrl = c => { const cat = /baseball|topps|bowman|fleer|donruss|panini/i.test(c.set || '') ? 261328 : 183454, psa = c.co === 'PSA' && c.grade; let w = soldQuery(c);
+const saleUrl = c => { if (isPack(c)) return 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(soldQuery(c)) + '&_sop=15'; const cat = /baseball|topps|bowman|fleer|donruss|panini/i.test(c.set || '') ? 261328 : 183454, psa = c.co === 'PSA' && c.grade; let w = soldQuery(c);
   if (c.set === 'LOB' && psa && !/Asian|European/.test(c.ed || '')) { const exact = /#\d|blue-eyes|exodia/i.test(c.name), first = /^1st/.test(c.ed || ''); w = leaveOut(`${plainName(c)} (${exact ? 'LOB-' : 'LOB,LOB'}${exact ? c.no + ',LOB' + c.no : c.no + ',legend'})${first ? ' 1st' : ''}`, ['asian', 'bccg', '25th', ...(first ? [] : ['1st']), 'spanish', 'european', 'aus', 'raw', 'CGC', 'proxy', 'orica']) }
   const u = 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(w); return u + `&_sacat=${cat}&_dcat=${cat}` + (c.co !== 'Raw' && c.grade ? `&Graded=Yes&Grade=${encodeURIComponent(c.grade)}` + (GRADER[c.co] ? `&${twice('Professional Grader')}=${twice(GRADER[c.co])}` : '') : '') + '&_sop=15' };
 function popFacts(c) {
-  const N = window.COUNTS?.[saleKey(c)], u = N?.u, pop = psaPop(c).at(-1).at, V = window.LIVE?.[saleKey(c)], on = V && Date.now() - new Date(V.at) < 864e5 ? V : null;
+  const N = window.COUNTS?.[saleKey(c)], u = N?.u, pop = psaPop(c).at(-1)?.at, V = window.LIVE?.[saleKey(c)], on = V && Date.now() - new Date(V.at) < 864e5 ? V : null;
   const row = (t, v, more = '') => `<li><span>${t}</span><b${v == null ? ' class="no"' : ''}>${v ?? 'Not counted yet'}</b><em>${more}</em></li>`;
   const pct = n => { const k = n / pop * 100; return !pop ? '' : n && k < 1 ? '&lt;1%' : Math.round(k) + '%' }; // share of all the copies in his grade
   // the pop, less every different cert number that has sold; a minimum when some sales can't be tied to a cert
   const still = (t, x) => { if (!x) return row(t); const n = Math.max(0, pop - x[0] - x[1]); return x[1] && !n ? row(t, 'Can’t tell') : row(t, (x[1] ? '<i>at least </i>' : '') + whole(n), pct(n)) };
   const L = on?.low, ship = L ? L[1] == null ? 'plus shipping' : +L[1] ? `plus ${usd(+L[1], 1)} shipping` : 'free shipping' : '', unread = L?.[4] ? '<br>Couldn’t read the slab label' : '';
-  return `<ul class="fx">${still('Never sold', u?.ever)}${['12 months', '2 years', '5 years'].map((t, i) => row('Sold in the last ' + t, N ? whole(N.n[i]) : null, N ? pct(N.n[i]) : '')).join('')}${on ? `<li><a class="g" href="${esc(saleUrl(c))}" target="_blank" rel="noopener"><span>On sale right now</span><b>${whole(on.n)}</b><em>${pct(on.n)}</em></a></li>` : row('On sale right now')}${L ? `<li><a href="https://www.ebay.com/itm/${esc(L[3])}" target="_blank" rel="noopener"><span>Lowest price right now<small>${ship}${unread}</small></span><b>${usd(+L[0], 1)}</b></a></li>` : row('Lowest price right now', on ? on.n ? 'Auction only' : 'None' : null)}</ul>`;
+  return `<ul class="fx">${pop == null ? '' : still('Never sold', u?.ever) + ['12 months', '2 years', '5 years'].map((t, i) => row('Sold in the last ' + t, N ? whole(N.n[i]) : null, N ? pct(N.n[i]) : '')).join('')}${on ? `<li><a class="g" href="${esc(saleUrl(c))}" target="_blank" rel="noopener"><span>On sale right now</span><b>${whole(on.n)}</b><em>${pct(on.n)}</em></a></li>` : row('On sale right now')}${L ? `<li><a href="https://www.ebay.com/itm/${esc(L[3])}" target="_blank" rel="noopener"><span>Lowest price right now<small>${ship}${unread}</small></span><b>${usd(+L[0], 1)}</b></a></li>` : row('Lowest price right now', on ? on.n ? 'Auction only' : 'None' : null)}</ul>`;
 }
-const sellPanel = c => c.co === 'Raw' || c.sold || !psaPop(c).length ? '' : `<div class="paper pop"><h3>Sellers report</h3>${popFacts(c)}</div>`;
+const sellPanel = c => c.co === 'Raw' || c.sold || !psaPop(c).length && !(isPack(c) && window.LIVE?.[saleKey(c)]) ? '' : `<div class="paper pop"><h3>Sellers report</h3>${popFacts(c)}</div>`;
 // for the filters: how many of the copies have no recorded sale, and how much of everything PSA graded came back a 10
 const neverPct = c => { const u = window.COUNTS?.[saleKey(c)]?.u?.ever, n = u && psaPop(c).at(-1)?.at; return n ? Math.max(0, n - u[0] - u[1]) / n * 100 : null };
 const tenPct = c => { const P = !Store.demo && window.POP, h = P && (P.cards?.[psaKey(c)] || []).at(-1), i = P ? (P.grades || []).indexOf('10') : -1; return h?.[2] && i >= 0 ? h[1][i] / h[2] * 100 : null };
@@ -248,6 +252,3 @@ function guideReview(k, R, x) {
 // ---------- cert numbers ----------
 function certs() {
   if (Store.demo) return toast('Tap “Use my own” first. The example isn’t saved.'); const draft = drafts.get('certs') || new Map(), pics = new Map(); drafts.set('certs', draft); let note = '';
-  const say = t => { const m = $('cm'); if (!m) return false; m.hidden = false; m.textContent = t; return true }, keep = () => dlg.querySelectorAll('[data-cert]').forEach(i => draft.set(i.dataset.cert, i.value.trim()));
-  const draw = () => {
-    const S = held().filter(c => c.co !== 'Raw'), L = S.filter(c => !c.cert).sort((a, b) => !!draft.get(b.id) - !!draft.get(a.id) || bySerial(a, b));

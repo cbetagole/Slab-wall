@@ -18,7 +18,7 @@ main>*{animation:in .6s var(--ease) both}main>:nth-child(2){animation-delay:.06s
 .slab .in .lab small{display:block;font-size:5.7cqw;line-height:1.25;color:var(--lm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.8cqw}
 .lab b{font-weight:600;font-size:16cqw;line-height:.95;letter-spacing:-.05em;text-align:right}.lab b i{display:block;font-style:normal;font-weight:500;font-size:5.6cqw;line-height:1.15;letter-spacing:0;color:var(--lm)}
 .slab .art{flex:1;position:relative}
-.art .card{position:absolute;left:50%;top:50%;height:97%;aspect-ratio:59/86;translate:-50% -50%;overflow:hidden;border-radius:1.6cqw;background:var(--a);background-image:radial-gradient(120% 80% at 50% 0,#ffffff24,#0000 62%);box-shadow:0 0 0 .5px #0007,0 1.6cqw 4cqw #0007}
+.art .card.pack{aspect-ratio:1009/1813;border-radius:.6cqw}.art .card{position:absolute;left:50%;top:50%;height:97%;aspect-ratio:59/86;translate:-50% -50%;overflow:hidden;border-radius:1.6cqw;background:var(--a);background-image:radial-gradient(120% 80% at 50% 0,#ffffff24,#0000 62%);box-shadow:0 0 0 .5px #0007,0 1.6cqw 4cqw #0007}
 .card::before{content:"";position:absolute;inset:4cqw;border:1px solid #ffffff2b;border-radius:1cqw}.card:has(img)::before{display:none}
 .card span{position:absolute;left:8.5cqw;bottom:7cqw;font-size:21cqw;line-height:1;font-weight:500;letter-spacing:-.055em;color:#ffffffd9;font-variant-numeric:tabular-nums}
 .slab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
